@@ -40,8 +40,8 @@ final class BooleanNodeTest extends Framework\TestCase
     public static function provideValue(): iterable
     {
         $values = [
-            'true' => true,
             'false' => false,
+            'true' => true,
         ];
 
         foreach ($values as $key => $value) {

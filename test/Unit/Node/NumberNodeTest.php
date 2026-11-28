@@ -309,6 +309,10 @@ final class NumberNodeTest extends Framework\TestCase
                 1.0,
                 '1.0',
             ],
+            'integral-when-decimal-point-follows-17-digits' => [
+                1e16,
+                '10000000000000000.0',
+            ],
             'integral-with-17-digits' => [
                 12345678901234568.0,
                 '12345678901234568.0',
@@ -316,10 +320,6 @@ final class NumberNodeTest extends Framework\TestCase
             'integral-with-trailing-zeros' => [
                 100.0,
                 '100.0',
-            ],
-            'integral-when-decimal-point-follows-17-digits' => [
-                1e16,
-                '10000000000000000.0',
             ],
             'negative-fraction' => [
                 -1.25,
@@ -716,7 +716,7 @@ final class NumberNodeTest extends Framework\TestCase
                 Raw::fromString($value),
                 MaximumDepth::default(),
             );
-        } catch (InvalidJson $exception) {
+        } catch (InvalidJson $invalidJson) {
             return false;
         }
 

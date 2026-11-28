@@ -108,15 +108,15 @@ final class FormatTest extends Framework\TestCase
     public static function provideIndentNewLineAndFinalNewLineWhereIndentAndFinalNewLineAreEmptyOrNewLineIsNotEmpty(): iterable
     {
         $values = [
-            'indent-none-new-line-none-and-final-new-line-none' => [
-                Indent::none(),
-                NewLine::none(),
-                FinalNewLine::none(),
-            ],
             'indent-none-new-line-lf-and-final-new-line-present' => [
                 Indent::none(),
                 NewLine::lf(),
                 FinalNewLine::present(),
+            ],
+            'indent-none-new-line-none-and-final-new-line-none' => [
+                Indent::none(),
+                NewLine::none(),
+                FinalNewLine::none(),
             ],
             'indent-spaces-new-line-lf-and-final-new-line-none' => [
                 Indent::create(
@@ -165,17 +165,31 @@ final class FormatTest extends Framework\TestCase
     public static function provideJsonAndFormat(): iterable
     {
         $values = [
-            'scalar' => [
-                '1',
-                Format::compact(),
+            'blank-and-whitespace-only-lines-before-indent' => [
+                "{\n\n   \n  \"name\": \"ergebnis/json-parser\"\n}",
+                Format::create(
+                    Indent::create(
+                        IndentSize::fromInt(2),
+                        IndentStyle::space(),
+                    ),
+                    NewLine::lf(),
+                    FinalNewLine::none(),
+                ),
             ],
             'compact' => [
                 '{"name":"ergebnis/json-parser"}',
                 Format::compact(),
             ],
-            'spaces-without-new-line' => [
-                '{"name": "ergebnis/json-parser", "keywords": ["json"]}',
-                Format::compact(),
+            'crlf-tab-final-new-line' => [
+                "{\r\n\t\"name\": \"ergebnis/json-parser\"\r\n}\r\n",
+                Format::create(
+                    Indent::create(
+                        IndentSize::fromInt(1),
+                        IndentStyle::tab(),
+                    ),
+                    NewLine::crLf(),
+                    FinalNewLine::present(),
+                ),
             ],
             'final-new-line-only' => [
                 "{\"name\":\"ergebnis/json-parser\"}\n",
@@ -183,14 +197,6 @@ final class FormatTest extends Framework\TestCase
                     Indent::none(),
                     NewLine::lf(),
                     FinalNewLine::present(),
-                ),
-            ],
-            'new-line-without-indent' => [
-                "{\n\"name\": \"ergebnis/json-parser\"\n}",
-                Format::create(
-                    Indent::none(),
-                    NewLine::lf(),
-                    FinalNewLine::none(),
                 ),
             ],
             'lf-four-spaces-final-new-line' => [
@@ -215,27 +221,21 @@ final class FormatTest extends Framework\TestCase
                     FinalNewLine::none(),
                 ),
             ],
-            'crlf-tab-final-new-line' => [
-                "{\r\n\t\"name\": \"ergebnis/json-parser\"\r\n}\r\n",
+            'new-line-without-indent' => [
+                "{\n\"name\": \"ergebnis/json-parser\"\n}",
                 Format::create(
-                    Indent::create(
-                        IndentSize::fromInt(1),
-                        IndentStyle::tab(),
-                    ),
-                    NewLine::crLf(),
-                    FinalNewLine::present(),
-                ),
-            ],
-            'blank-and-whitespace-only-lines-before-indent' => [
-                "{\n\n   \n  \"name\": \"ergebnis/json-parser\"\n}",
-                Format::create(
-                    Indent::create(
-                        IndentSize::fromInt(2),
-                        IndentStyle::space(),
-                    ),
+                    Indent::none(),
                     NewLine::lf(),
                     FinalNewLine::none(),
                 ),
+            ],
+            'scalar' => [
+                '1',
+                Format::compact(),
+            ],
+            'spaces-without-new-line' => [
+                '{"name": "ergebnis/json-parser", "keywords": ["json"]}',
+                Format::compact(),
             ],
             'tab-followed-by-spaces' => [
                 "{\n\t  \"name\": \"ergebnis/json-parser\"\n}",

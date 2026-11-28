@@ -400,7 +400,7 @@ final class StringNodeTest extends Framework\TestCase
                 Raw::fromString($value),
                 MaximumDepth::default(),
             );
-        } catch (InvalidJson $exception) {
+        } catch (InvalidJson $invalidJson) {
             return false;
         }
 

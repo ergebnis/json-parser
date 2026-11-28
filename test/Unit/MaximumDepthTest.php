@@ -69,8 +69,8 @@ final class MaximumDepthTest extends Framework\TestCase
     public static function provideValueGreaterThan4096(): iterable
     {
         $values = [
-            'one-greater-than-4096' => 4097,
             'greater-than-4096' => self::faker()->numberBetween(4098, \PHP_INT_MAX),
+            'one-greater-than-4096' => 4097,
             'php-int-max' => \PHP_INT_MAX,
         ];
 
@@ -97,9 +97,9 @@ final class MaximumDepthTest extends Framework\TestCase
     public static function provideValueGreaterThanZeroAndNotGreaterThan4096(): iterable
     {
         $values = [
-            'one' => 1,
             'greater-than-one-and-less-than-4096' => self::faker()->numberBetween(2, 4095),
             'limit' => 4096,
+            'one' => 1,
         ];
 
         foreach ($values as $key => $value) {

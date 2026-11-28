@@ -235,14 +235,6 @@ final class InvalidJsonTest extends Framework\TestCase
     public static function provideNotPrintableCharacterAndEscapedCharacter(): iterable
     {
         $values = [
-            'null' => [
-                "\x00",
-                '\x00',
-            ],
-            'unit-separator' => [
-                "\x1F",
-                '\x1F',
-            ],
             'delete' => [
                 "\x7F",
                 '\x7F',
@@ -254,6 +246,14 @@ final class InvalidJsonTest extends Framework\TestCase
             'last-byte' => [
                 "\xFF",
                 '\xFF',
+            ],
+            'null' => [
+                "\x00",
+                '\x00',
+            ],
+            'unit-separator' => [
+                "\x1F",
+                '\x1F',
             ],
         ];
 
@@ -585,8 +585,8 @@ final class InvalidJsonTest extends Framework\TestCase
     public static function providePrintableCharacter(): iterable
     {
         $values = [
-            'space' => ' ',
             'letter' => self::faker()->randomLetter(),
+            'space' => ' ',
             'tilde' => '~',
         ];
 
