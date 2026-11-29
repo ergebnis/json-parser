@@ -147,7 +147,7 @@ final class TraverserTest extends Framework\TestCase
             $traverser->traverse($array);
 
             self::fail('Expected CyclicNodeDetected to be thrown.');
-        } catch (CyclicNodeDetected $exception) {
+        } catch (CyclicNodeDetected $cyclicNodeDetected) {
             $object->replacePropertyAt(
                 Index::fromInt(0),
                 Node\ObjectProperty::create(
@@ -180,7 +180,7 @@ final class TraverserTest extends Framework\TestCase
             $traverser->traverse($object);
 
             self::fail('Expected CyclicNodeDetected to be thrown.');
-        } catch (CyclicNodeDetected $exception) {
+        } catch (CyclicNodeDetected $cyclicNodeDetected) {
             $array->replaceElementAt(
                 Index::fromInt(0),
                 Node\NullNode::create(),
@@ -204,8 +204,8 @@ final class TraverserTest extends Framework\TestCase
             $traverser->traverse($node);
 
             self::fail('Expected the throwable to be thrown.');
-        } catch (\RuntimeException $exception) {
-            self::assertSame($throwable, $exception);
+        } catch (\RuntimeException $runtimeException) {
+            self::assertSame($throwable, $runtimeException);
         }
 
         $traversed = $traverser->traverse($node);

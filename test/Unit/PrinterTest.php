@@ -183,7 +183,7 @@ final class PrinterTest extends Framework\TestCase
             );
 
             self::fail('Expected CyclicNodeDetected to be thrown.');
-        } catch (CyclicNodeDetected $exception) {
+        } catch (CyclicNodeDetected $cyclicNodeDetected) {
             $object->replacePropertyAt(
                 Index::fromInt(0),
                 Node\ObjectProperty::create(
@@ -224,7 +224,7 @@ final class PrinterTest extends Framework\TestCase
             );
 
             self::fail('Expected CyclicNodeDetected to be thrown.');
-        } catch (CyclicNodeDetected $exception) {
+        } catch (CyclicNodeDetected $cyclicNodeDetected) {
             $array->replaceElementAt(
                 Index::fromInt(0),
                 Node\NullNode::create(),

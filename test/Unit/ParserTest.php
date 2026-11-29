@@ -14,11 +14,11 @@ declare(strict_types=1);
 namespace Ergebnis\Json\Parser\Test\Unit;
 
 use Ergebnis\DataProvider;
-use Ergebnis\Json\Parser;
 use Ergebnis\Json\Parser\Format;
 use Ergebnis\Json\Parser\InvalidJson;
 use Ergebnis\Json\Parser\MaximumDepth;
 use Ergebnis\Json\Parser\Node;
+use Ergebnis\Json\Parser\Parser;
 use Ergebnis\Json\Parser\Printer;
 use Ergebnis\Json\Parser\Raw;
 use Ergebnis\Json\Parser\Test;
@@ -72,7 +72,7 @@ final class ParserTest extends Framework\TestCase
             $maximumDepth->toInt(),
         ));
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
         $this->expectExceptionMessage(\sprintf(
@@ -98,7 +98,7 @@ final class ParserTest extends Framework\TestCase
             $maximumDepth->toInt(),
         ));
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
         $this->expectExceptionMessage(\sprintf(
@@ -125,7 +125,7 @@ final class ParserTest extends Framework\TestCase
 
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
         $this->expectExceptionMessage('Maximum depth of 512 exceeded at line 1, column 512.');
@@ -141,7 +141,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('1');
         $maximumDepth = MaximumDepth::fromInt(1);
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -164,7 +164,7 @@ final class ParserTest extends Framework\TestCase
             $maximumDepth->toInt() - 1,
         ));
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -191,7 +191,7 @@ final class ParserTest extends Framework\TestCase
             $maximumDepth->toInt() - 1,
         ));
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -222,7 +222,7 @@ final class ParserTest extends Framework\TestCase
 
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -250,7 +250,7 @@ final class ParserTest extends Framework\TestCase
         $maximumDepth = MaximumDepth::fromInt(4096);
         $format = Format::compact();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -272,7 +272,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('[[],{},[]]');
         $maximumDepth = MaximumDepth::fromInt(3);
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -305,7 +305,7 @@ final class ParserTest extends Framework\TestCase
             $maximumDepth->toInt() - 1,
         ));
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         try {
             $parser->parse(
@@ -314,8 +314,8 @@ final class ParserTest extends Framework\TestCase
             );
 
             self::fail('Expected InvalidJson was not thrown.');
-        } catch (InvalidJson $exception) {
-            self::assertSame('Unexpected end of input.', $exception->getMessage());
+        } catch (InvalidJson $invalidJson) {
+            self::assertSame('Unexpected end of input.', $invalidJson->getMessage());
         }
 
         $node = $parser->parse(
@@ -343,7 +343,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString($json);
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -402,7 +402,7 @@ final class ParserTest extends Framework\TestCase
         $maximumDepth = MaximumDepth::default();
         $format = Format::compact();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
         $printer = new Printer();
 
         $node = $parser->parse(
@@ -472,7 +472,7 @@ final class ParserTest extends Framework\TestCase
         $maximumDepth = MaximumDepth::default();
         $format = Format::compact();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
         $printer = new Printer();
 
         $node = $parser->parse(
@@ -541,7 +541,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -556,7 +556,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('null null');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -571,7 +571,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('null');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -588,7 +588,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString("  null\n");
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -605,7 +605,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('true');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -622,7 +622,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('false');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -644,7 +644,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString($json);
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
         $this->expectExceptionMessage(\sprintf(
@@ -664,9 +664,21 @@ final class ParserTest extends Framework\TestCase
     public static function provideMalformedUtf8AndColumn(): iterable
     {
         $values = [
+            'above-maximum-code-point' => [
+                "\"\xF4\x90\x80\x80\"",
+                2,
+            ],
+            'after-valid-characters' => [
+                "\"a\xC3\xA9\x80\"",
+                4,
+            ],
             'continuation-byte-without-lead-byte' => [
                 "\"\x80\"",
                 2,
+            ],
+            'in-property-name' => [
+                "{\"\x80\":1}",
+                3,
             ],
             'invalid-continuation-byte' => [
                 "\"\xC3\x28\"",
@@ -688,12 +700,28 @@ final class ParserTest extends Framework\TestCase
                 "\"\xFF\"",
                 2,
             ],
+            'overlong-four-byte-sequence' => [
+                "\"\xF0\x80\x80\x80\"",
+                2,
+            ],
             'overlong-three-byte-sequence' => [
                 "\"\xE0\x80\x80\"",
                 2,
             ],
-            'overlong-four-byte-sequence' => [
-                "\"\xF0\x80\x80\x80\"",
+            'truncated-at-end-of-input' => [
+                "\"\xC3",
+                2,
+            ],
+            'truncated-four-byte-sequence' => [
+                "\"\xF0\x9F\x98\"",
+                2,
+            ],
+            'truncated-three-byte-sequence' => [
+                "\"\xE2\x82\"",
+                2,
+            ],
+            'truncated-two-byte-sequence' => [
+                "\"\xC3\"",
                 2,
             ],
             'utf8-encoded-high-surrogate' => [
@@ -703,34 +731,6 @@ final class ParserTest extends Framework\TestCase
             'utf8-encoded-low-surrogate' => [
                 "\"\xED\xBF\xBF\"",
                 2,
-            ],
-            'above-maximum-code-point' => [
-                "\"\xF4\x90\x80\x80\"",
-                2,
-            ],
-            'truncated-two-byte-sequence' => [
-                "\"\xC3\"",
-                2,
-            ],
-            'truncated-three-byte-sequence' => [
-                "\"\xE2\x82\"",
-                2,
-            ],
-            'truncated-four-byte-sequence' => [
-                "\"\xF0\x9F\x98\"",
-                2,
-            ],
-            'truncated-at-end-of-input' => [
-                "\"\xC3",
-                2,
-            ],
-            'after-valid-characters' => [
-                "\"a\xC3\xA9\x80\"",
-                4,
-            ],
-            'in-property-name' => [
-                "{\"\x80\":1}",
-                3,
             ],
         ];
 
@@ -750,7 +750,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString($json);
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -769,42 +769,42 @@ final class ParserTest extends Framework\TestCase
     {
         $values = [
             'empty' => '""',
-            'plain' => '"hello"',
-            'slash' => '"a/b"',
-            'escaped-quote' => '"hello \\"world\\""',
             'escaped-backslash' => '"a\\\\b"',
-            'escaped-slash' => '"a\\/b"',
             'escaped-backspace' => '"a\\bb"',
+            'escaped-carriage-return' => '"a\\rb"',
             'escaped-form-feed' => '"a\\fb"',
             'escaped-newline' => '"a\\nb"',
-            'escaped-carriage-return' => '"a\\rb"',
+            'escaped-quote' => '"hello \\"world\\""',
+            'escaped-slash' => '"a\\/b"',
             'escaped-tab' => '"a\\tb"',
-            'unicode-escape' => '"\\u0041"',
-            'unicode-escape-followed-by-hex-digit' => '"\\u00411"',
-            'unicode-escape-null-character' => '"\\u0000"',
-            'unicode-escape-lowercase-hex' => '"\\u00ff"',
-            'unicode-escape-uppercase-hex' => '"\\u00FF"',
-            'unicode-escape-mixed-case-hex' => '"\\u00Ff"',
-            'unicode-escape-below-surrogates' => '"\\uD7FF"',
-            'unicode-escape-above-surrogates' => '"\\uE000"',
-            'unicode-escape-maximum' => '"\\uFFFF"',
-            'surrogate-pair-minimum' => '"\\uD800\\uDC00"',
-            'surrogate-pair-with-highest-low-surrogate' => '"\\uD800\\uDFFF"',
-            'surrogate-pair-with-highest-high-surrogate' => '"\\uDBFF\\uDC00"',
-            'surrogate-pair-maximum' => '"\\uDBFF\\uDFFF"',
+            'literal-consecutive-multibyte-characters' => "\"\xE6\x97\xA5\xE6\x9C\xAC\"",
             'literal-delete-character' => "\"\x7F\"",
-            'literal-two-byte-minimum' => "\"\xC2\x80\"",
-            'literal-two-byte-maximum' => "\"\xDF\xBF\"",
-            'literal-three-byte-minimum' => "\"\xE0\xA0\x80\"",
-            'literal-three-byte-with-lead-byte-e1' => "\"\xE1\x80\x80\"",
-            'literal-three-byte-below-surrogates' => "\"\xED\x9F\xBF\"",
-            'literal-three-byte-above-surrogates' => "\"\xEE\x80\x80\"",
-            'literal-three-byte-maximum' => "\"\xEF\xBF\xBF\"",
+            'literal-four-byte-maximum' => "\"\xF4\x8F\xBF\xBF\"",
             'literal-four-byte-minimum' => "\"\xF0\x90\x80\x80\"",
             'literal-four-byte-with-lead-byte-f1' => "\"\xF1\x80\x80\x80\"",
-            'literal-four-byte-maximum' => "\"\xF4\x8F\xBF\xBF\"",
             'literal-multibyte-character-followed-by-ascii' => "\"caf\xC3\xA9s\"",
-            'literal-consecutive-multibyte-characters' => "\"\xE6\x97\xA5\xE6\x9C\xAC\"",
+            'literal-three-byte-above-surrogates' => "\"\xEE\x80\x80\"",
+            'literal-three-byte-below-surrogates' => "\"\xED\x9F\xBF\"",
+            'literal-three-byte-maximum' => "\"\xEF\xBF\xBF\"",
+            'literal-three-byte-minimum' => "\"\xE0\xA0\x80\"",
+            'literal-three-byte-with-lead-byte-e1' => "\"\xE1\x80\x80\"",
+            'literal-two-byte-maximum' => "\"\xDF\xBF\"",
+            'literal-two-byte-minimum' => "\"\xC2\x80\"",
+            'plain' => '"hello"',
+            'slash' => '"a/b"',
+            'surrogate-pair-maximum' => '"\\uDBFF\\uDFFF"',
+            'surrogate-pair-minimum' => '"\\uD800\\uDC00"',
+            'surrogate-pair-with-highest-high-surrogate' => '"\\uDBFF\\uDC00"',
+            'surrogate-pair-with-highest-low-surrogate' => '"\\uD800\\uDFFF"',
+            'unicode-escape' => '"\\u0041"',
+            'unicode-escape-above-surrogates' => '"\\uE000"',
+            'unicode-escape-below-surrogates' => '"\\uD7FF"',
+            'unicode-escape-followed-by-hex-digit' => '"\\u00411"',
+            'unicode-escape-lowercase-hex' => '"\\u00ff"',
+            'unicode-escape-maximum' => '"\\uFFFF"',
+            'unicode-escape-mixed-case-hex' => '"\\u00Ff"',
+            'unicode-escape-null-character' => '"\\u0000"',
+            'unicode-escape-uppercase-hex' => '"\\u00FF"',
         ];
 
         foreach ($values as $key => $value) {
@@ -819,7 +819,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('"\\uD83D"');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -834,7 +834,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('"\\uDE00"');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -849,7 +849,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('"\\uD83D\\u0041"');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -864,7 +864,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('"\\x"');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -879,7 +879,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('"hello');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -894,7 +894,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString("\"hello\x00world\"");
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -909,7 +909,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('"\\uGGGG"');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -924,7 +924,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('"\\u00"');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -939,7 +939,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('0');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -956,7 +956,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('42');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -973,7 +973,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('-42');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -990,7 +990,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('-0');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -1007,7 +1007,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('1.5');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -1024,7 +1024,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('1.0');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -1041,7 +1041,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('1e10');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -1058,7 +1058,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('1E-5');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -1075,7 +1075,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('1e+2');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -1092,7 +1092,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('1.5e2');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -1109,7 +1109,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('99999999999999999999');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -1126,7 +1126,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('01');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -1141,7 +1141,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('1.');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -1156,7 +1156,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('1e');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -1171,7 +1171,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('-');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -1189,7 +1189,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString($json);
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -1226,7 +1226,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('[]');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -1243,7 +1243,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('[1, "two", null, true]');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -1265,7 +1265,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('[[1, 2], [3]]');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -1288,7 +1288,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('[1, 2');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -1303,7 +1303,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('{}');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -1320,7 +1320,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('{"name": "test", "count": 3}');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -1346,7 +1346,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('{"b": 2, "a": 1, "c": 3}');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -1376,7 +1376,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('{"a": 1, "a": 2}');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -1402,7 +1402,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('{"a/b": 1, "a\\/b": 2, "\\u00e9": 3}');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -1432,7 +1432,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('{"key" "value"}');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -1447,7 +1447,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('{"key": "value"');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -1462,7 +1462,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('{42: "value"}');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -1477,7 +1477,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('{"users":[{"id":1,"name":"Alice","active":true},{"id":2,"name":"Bob","active":false}],"total":2}');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -1538,7 +1538,7 @@ final class ParserTest extends Framework\TestCase
         $maximumDepth = MaximumDepth::default();
         $format = Format::compact();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
         $printer = new Printer();
 
         $node = $parser->parse(
@@ -1560,73 +1560,9 @@ final class ParserTest extends Framework\TestCase
     public static function provideRoundTripJson(): iterable
     {
         $values = [
-            'null' => [
-                'null',
-                'null',
-            ],
-            'true' => [
-                'true',
-                'true',
-            ],
-            'false' => [
-                'false',
-                'false',
-            ],
-            'integer' => [
-                '42',
-                '42',
-            ],
-            'negative-integer' => [
-                '-42',
-                '-42',
-            ],
-            'float-decimal' => [
-                '1.5',
-                '1.5',
-            ],
-            'float-one-point-zero' => [
-                '1.0',
-                '1.0',
-            ],
-            'float-exponent' => [
-                '1e10',
-                '1e10',
-            ],
-            'float-negative-exponent' => [
-                '1E-5',
-                '1E-5',
-            ],
-            'string' => [
-                '"hello"',
-                '"hello"',
-            ],
-            'string-with-slash' => [
-                '"a/b"',
-                '"a/b"',
-            ],
-            'string-with-escaped-slash' => [
-                '"a\\/b"',
-                '"a\\/b"',
-            ],
-            'string-with-non-ascii' => [
-                "\"\xE6\x97\xA5\xE6\x9C\xAC\"",
-                "\"\xE6\x97\xA5\xE6\x9C\xAC\"",
-            ],
-            'string-with-unicode-escape' => [
-                '"\\u00E9"',
-                '"\\u00E9"',
-            ],
             'array-with-strings' => [
                 '["a/b","\\u00e9","\\/"]',
                 '["a/b","\\u00e9","\\/"]',
-            ],
-            'empty-array' => [
-                '[]',
-                '[]',
-            ],
-            'empty-object' => [
-                '{}',
-                '{}',
             ],
             'compact-array' => [
                 '[1,2,3]',
@@ -1636,33 +1572,97 @@ final class ParserTest extends Framework\TestCase
                 '{"a":1,"b":2}',
                 '{"a":1,"b":2}',
             ],
+            'empty-array' => [
+                '[]',
+                '[]',
+            ],
+            'empty-object' => [
+                '{}',
+                '{}',
+            ],
+            'false' => [
+                'false',
+                'false',
+            ],
+            'float-decimal' => [
+                '1.5',
+                '1.5',
+            ],
+            'float-exponent' => [
+                '1e10',
+                '1e10',
+            ],
+            'float-negative-exponent' => [
+                '1E-5',
+                '1E-5',
+            ],
+            'float-one-point-zero' => [
+                '1.0',
+                '1.0',
+            ],
+            'integer' => [
+                '42',
+                '42',
+            ],
+            'negative-integer' => [
+                '-42',
+                '-42',
+            ],
+            'nested' => [
+                '{"items":[{"id":1}],"ok":true}',
+                '{"items":[{"id":1}],"ok":true}',
+            ],
+            'null' => [
+                'null',
+                'null',
+            ],
             'object-with-duplicate-property-names' => [
                 '{"a":1,"a":2}',
                 '{"a":1,"a":2}',
-            ],
-            'object-with-slash-in-property-name' => [
-                '{"a/b":1}',
-                '{"a/b":1}',
             ],
             'object-with-escaped-slash-in-property-name' => [
                 '{"a\\/b":1}',
                 '{"a\\/b":1}',
             ],
-            'object-with-unicode-escape-in-property-name' => [
-                '{"\\u00e9":1}',
-                '{"\\u00e9":1}',
-            ],
             'object-with-non-ascii-property-name' => [
                 "{\"\xE6\x97\xA5\":1}",
                 "{\"\xE6\x97\xA5\":1}",
             ],
+            'object-with-slash-in-property-name' => [
+                '{"a/b":1}',
+                '{"a/b":1}',
+            ],
+            'object-with-unicode-escape-in-property-name' => [
+                '{"\\u00e9":1}',
+                '{"\\u00e9":1}',
+            ],
+            'string' => [
+                '"hello"',
+                '"hello"',
+            ],
+            'string-with-escaped-slash' => [
+                '"a\\/b"',
+                '"a\\/b"',
+            ],
+            'string-with-non-ascii' => [
+                "\"\xE6\x97\xA5\xE6\x9C\xAC\"",
+                "\"\xE6\x97\xA5\xE6\x9C\xAC\"",
+            ],
+            'string-with-slash' => [
+                '"a/b"',
+                '"a/b"',
+            ],
+            'string-with-unicode-escape' => [
+                '"\\u00E9"',
+                '"\\u00E9"',
+            ],
+            'true' => [
+                'true',
+                'true',
+            ],
             'whitespace-stripped' => [
                 '  { "a" : 1 }  ',
                 '{"a":1}',
-            ],
-            'nested' => [
-                '{"items":[{"id":1}],"ok":true}',
-                '{"items":[{"id":1}],"ok":true}',
             ],
         ];
 
@@ -1679,7 +1679,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('tru');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -1694,7 +1694,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('nul');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -1709,7 +1709,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('&');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -1724,7 +1724,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('"hello\\');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -1739,7 +1739,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('[1 2]');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -1754,7 +1754,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('{"a": 1 "b": 2}');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -1769,7 +1769,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('1e+');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -1784,7 +1784,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('0.1');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -1801,7 +1801,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('-3.14');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -1825,15 +1825,15 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString($json);
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         try {
             $parser->parse(
                 $raw,
                 $maximumDepth,
             );
-        } catch (InvalidJson $exception) {
-            $position = $exception->position();
+        } catch (InvalidJson $invalidJson) {
+            $position = $invalidJson->position();
 
             self::assertSame($offset, $position->offset()->toInt());
             self::assertSame($line, $position->line()->toInt());
@@ -1851,20 +1851,8 @@ final class ParserTest extends Framework\TestCase
     public static function provideJsonOffsetLineAndColumn(): iterable
     {
         $values = [
-            'at-start-of-document' => [
-                'x',
-                0,
-                1,
-                1,
-            ],
-            'on-first-line' => [
-                '[1 2]',
-                3,
-                1,
-                4,
-            ],
-            'after-line-feed' => [
-                "[\n1 2]",
+            'after-carriage-return' => [
+                "[\r1 2]",
                 4,
                 2,
                 3,
@@ -1875,33 +1863,21 @@ final class ParserTest extends Framework\TestCase
                 2,
                 3,
             ],
-            'after-carriage-return' => [
-                "[\r1 2]",
+            'after-line-feed' => [
+                "[\n1 2]",
                 4,
                 2,
                 3,
-            ],
-            'after-several-line-breaks' => [
-                "[\n\r\n\r1 2]",
-                7,
-                4,
-                3,
-            ],
-            'at-start-of-line' => [
-                "[1,\n]",
-                4,
-                2,
-                1,
-            ],
-            'after-multibyte-characters' => [
-                "[\"\xC3\xA9\xE2\x82\xAC\xF0\x9F\x98\x80\" x]",
-                13,
-                1,
-                8,
             ],
             'after-lowest-and-highest-continuation-byte' => [
                 "[\"\x7F\xC2\x80\xEF\xBF\xBF\" x]",
                 10,
+                1,
+                8,
+            ],
+            'after-multibyte-characters' => [
+                "[\"\xC3\xA9\xE2\x82\xAC\xF0\x9F\x98\x80\" x]",
+                13,
                 1,
                 8,
             ],
@@ -1910,6 +1886,30 @@ final class ParserTest extends Framework\TestCase
                 7,
                 2,
                 1,
+            ],
+            'after-several-line-breaks' => [
+                "[\n\r\n\r1 2]",
+                7,
+                4,
+                3,
+            ],
+            'at-start-of-document' => [
+                'x',
+                0,
+                1,
+                1,
+            ],
+            'at-start-of-line' => [
+                "[1,\n]",
+                4,
+                2,
+                1,
+            ],
+            'on-first-line' => [
+                '[1 2]',
+                3,
+                1,
+                4,
             ],
         ];
 
@@ -1928,15 +1928,15 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('null  x');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         try {
             $parser->parse(
                 $raw,
                 $maximumDepth,
             );
-        } catch (InvalidJson $exception) {
-            self::assertSame(6, $exception->position()->offset()->toInt());
+        } catch (InvalidJson $invalidJson) {
+            self::assertSame(6, $invalidJson->position()->offset()->toInt());
 
             return;
         }
@@ -1949,15 +1949,15 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('"ab\\x"');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         try {
             $parser->parse(
                 $raw,
                 $maximumDepth,
             );
-        } catch (InvalidJson $exception) {
-            self::assertSame(4, $exception->position()->offset()->toInt());
+        } catch (InvalidJson $invalidJson) {
+            self::assertSame(4, $invalidJson->position()->offset()->toInt());
 
             return;
         }
@@ -1970,7 +1970,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('"\\uD800a"');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -1985,7 +1985,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('"\\uD800\\');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
         $this->expectExceptionMessage('Expected low surrogate after high surrogate at line 1, column 8.');
@@ -2001,7 +2001,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('"\\uD800\\u');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
         $this->expectExceptionMessage('Expected 4 hex digits at line 1, column 10.');
@@ -2017,7 +2017,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('12345');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -2034,7 +2034,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('1.234');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -2051,7 +2051,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('1e12');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -2068,7 +2068,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('{:1}');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -2083,7 +2083,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('{"a":1,');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -2098,7 +2098,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('{"a"');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -2113,7 +2113,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString(' { "a" : 1 , "b" : 2 } ');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -2139,7 +2139,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString(' [ 1 , 2 , 3 ] ');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -2160,7 +2160,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('[1,');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -2175,7 +2175,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('{"a":1');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -2190,7 +2190,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('5E3');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -2207,7 +2207,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('2e3');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -2224,7 +2224,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('-a');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -2239,7 +2239,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('1.a');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -2254,7 +2254,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('1ea');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -2269,7 +2269,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('1e-a');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -2284,7 +2284,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('"\\uD800\\n"');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -2299,7 +2299,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('[0,1]');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -2319,7 +2319,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('-999');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -2336,15 +2336,15 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('{123}');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         try {
             $parser->parse(
                 $raw,
                 $maximumDepth,
             );
-        } catch (InvalidJson $exception) {
-            self::assertSame(1, $exception->position()->offset()->toInt());
+        } catch (InvalidJson $invalidJson) {
+            self::assertSame(1, $invalidJson->position()->offset()->toInt());
 
             return;
         }
@@ -2357,15 +2357,15 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('{"a" 1}');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         try {
             $parser->parse(
                 $raw,
                 $maximumDepth,
             );
-        } catch (InvalidJson $exception) {
-            self::assertSame(5, $exception->position()->offset()->toInt());
+        } catch (InvalidJson $invalidJson) {
+            self::assertSame(5, $invalidJson->position()->offset()->toInt());
 
             return;
         }
@@ -2378,15 +2378,15 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('{"a":1 "b":2}');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         try {
             $parser->parse(
                 $raw,
                 $maximumDepth,
             );
-        } catch (InvalidJson $exception) {
-            self::assertSame(7, $exception->position()->offset()->toInt());
+        } catch (InvalidJson $invalidJson) {
+            self::assertSame(7, $invalidJson->position()->offset()->toInt());
 
             return;
         }
@@ -2399,15 +2399,15 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('[1 2]');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         try {
             $parser->parse(
                 $raw,
                 $maximumDepth,
             );
-        } catch (InvalidJson $exception) {
-            self::assertSame(3, $exception->position()->offset()->toInt());
+        } catch (InvalidJson $invalidJson) {
+            self::assertSame(3, $invalidJson->position()->offset()->toInt());
 
             return;
         }
@@ -2420,15 +2420,15 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('"\\uD800"');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         try {
             $parser->parse(
                 $raw,
                 $maximumDepth,
             );
-        } catch (InvalidJson $exception) {
-            self::assertSame(7, $exception->position()->offset()->toInt());
+        } catch (InvalidJson $invalidJson) {
+            self::assertSame(7, $invalidJson->position()->offset()->toInt());
 
             return;
         }
@@ -2441,15 +2441,15 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('"\\u00"');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         try {
             $parser->parse(
                 $raw,
                 $maximumDepth,
             );
-        } catch (InvalidJson $exception) {
-            self::assertSame(3, $exception->position()->offset()->toInt());
+        } catch (InvalidJson $invalidJson) {
+            self::assertSame(3, $invalidJson->position()->offset()->toInt());
 
             return;
         }
@@ -2462,15 +2462,15 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('-a');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         try {
             $parser->parse(
                 $raw,
                 $maximumDepth,
             );
-        } catch (InvalidJson $exception) {
-            self::assertSame(1, $exception->position()->offset()->toInt());
+        } catch (InvalidJson $invalidJson) {
+            self::assertSame(1, $invalidJson->position()->offset()->toInt());
 
             return;
         }
@@ -2483,15 +2483,15 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('"\\uXXXX"');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         try {
             $parser->parse(
                 $raw,
                 $maximumDepth,
             );
-        } catch (InvalidJson $exception) {
-            self::assertSame(3, $exception->position()->offset()->toInt());
+        } catch (InvalidJson $invalidJson) {
+            self::assertSame(3, $invalidJson->position()->offset()->toInt());
 
             return;
         }
@@ -2504,7 +2504,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('{"":1}');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -2524,7 +2524,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('[42]');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -2541,7 +2541,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('{"a":1}');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -2561,15 +2561,15 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('{');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         try {
             $parser->parse(
                 $raw,
                 $maximumDepth,
             );
-        } catch (InvalidJson $exception) {
-            self::assertSame(1, $exception->position()->offset()->toInt());
+        } catch (InvalidJson $invalidJson) {
+            self::assertSame(1, $invalidJson->position()->offset()->toInt());
 
             return;
         }
@@ -2582,15 +2582,15 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('[');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         try {
             $parser->parse(
                 $raw,
                 $maximumDepth,
             );
-        } catch (InvalidJson $exception) {
-            self::assertSame(1, $exception->position()->offset()->toInt());
+        } catch (InvalidJson $invalidJson) {
+            self::assertSame(1, $invalidJson->position()->offset()->toInt());
 
             return;
         }
@@ -2603,7 +2603,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString((string) \PHP_INT_MIN);
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -2620,7 +2620,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString((string) \PHP_INT_MAX);
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -2637,7 +2637,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('{ }');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -2654,7 +2654,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('[ ]');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -2671,7 +2671,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('[false]');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -2688,7 +2688,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('3.14159');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -2705,7 +2705,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('5e-1');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -2722,15 +2722,15 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('{"a":1,}');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         try {
             $parser->parse(
                 $raw,
                 $maximumDepth,
             );
-        } catch (InvalidJson $exception) {
-            self::assertSame(7, $exception->position()->offset()->toInt());
+        } catch (InvalidJson $invalidJson) {
+            self::assertSame(7, $invalidJson->position()->offset()->toInt());
 
             return;
         }
@@ -2743,15 +2743,15 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('[1,]');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         try {
             $parser->parse(
                 $raw,
                 $maximumDepth,
             );
-        } catch (InvalidJson $exception) {
-            self::assertSame(3, $exception->position()->offset()->toInt());
+        } catch (InvalidJson $invalidJson) {
+            self::assertSame(3, $invalidJson->position()->offset()->toInt());
 
             return;
         }
@@ -2764,15 +2764,15 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('"\\x"');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         try {
             $parser->parse(
                 $raw,
                 $maximumDepth,
             );
-        } catch (InvalidJson $exception) {
-            self::assertStringContainsString('column 3', $exception->getMessage());
+        } catch (InvalidJson $invalidJson) {
+            self::assertStringContainsString('column 3', $invalidJson->getMessage());
 
             return;
         }
@@ -2785,7 +2785,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('"\\uD800\\uDBFF"');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -2800,7 +2800,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('"\\uDC00"');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -2815,7 +2815,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('"\\uDFFF"');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -2830,16 +2830,16 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('"\\uD800\\u0041"');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         try {
             $parser->parse(
                 $raw,
                 $maximumDepth,
             );
-        } catch (InvalidJson $exception) {
-            self::assertSame(9, $exception->position()->offset()->toInt());
-            self::assertStringContainsString('column 10', $exception->getMessage());
+        } catch (InvalidJson $invalidJson) {
+            self::assertSame(9, $invalidJson->position()->offset()->toInt());
+            self::assertStringContainsString('column 10', $invalidJson->getMessage());
 
             return;
         }
@@ -2852,16 +2852,16 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('"\\uDC00"');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         try {
             $parser->parse(
                 $raw,
                 $maximumDepth,
             );
-        } catch (InvalidJson $exception) {
-            self::assertSame(3, $exception->position()->offset()->toInt());
-            self::assertStringContainsString('column 4', $exception->getMessage());
+        } catch (InvalidJson $invalidJson) {
+            self::assertSame(3, $invalidJson->position()->offset()->toInt());
+            self::assertStringContainsString('column 4', $invalidJson->getMessage());
 
             return;
         }
@@ -2874,7 +2874,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('"\\u00G0"');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
 
@@ -2889,7 +2889,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('{"a":0}');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -2909,7 +2909,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('{"x":42}');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -2929,15 +2929,15 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('[-]');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         try {
             $parser->parse(
                 $raw,
                 $maximumDepth,
             );
-        } catch (InvalidJson $exception) {
-            self::assertSame(2, $exception->position()->offset()->toInt());
+        } catch (InvalidJson $invalidJson) {
+            self::assertSame(2, $invalidJson->position()->offset()->toInt());
 
             return;
         }
@@ -2950,7 +2950,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('0.0');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -2967,7 +2967,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('3e2');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -2984,16 +2984,16 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('&');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         try {
             $parser->parse(
                 $raw,
                 $maximumDepth,
             );
-        } catch (InvalidJson $exception) {
-            self::assertStringContainsString('Unexpected character', $exception->getMessage());
-            self::assertSame(0, $exception->position()->offset()->toInt());
+        } catch (InvalidJson $invalidJson) {
+            self::assertStringContainsString('Unexpected character', $invalidJson->getMessage());
+            self::assertSame(0, $invalidJson->position()->offset()->toInt());
 
             return;
         }
@@ -3011,7 +3011,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString($json);
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
         $this->expectExceptionMessage($message);
@@ -3059,7 +3059,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('1.9');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -3076,7 +3076,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('1e9');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -3093,7 +3093,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('1e0');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -3110,7 +3110,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('0.9');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -3127,15 +3127,15 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('"\\uD800');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         try {
             $parser->parse(
                 $raw,
                 $maximumDepth,
             );
-        } catch (InvalidJson $exception) {
-            self::assertStringContainsString('surrogate', $exception->getMessage());
+        } catch (InvalidJson $invalidJson) {
+            self::assertStringContainsString('surrogate', $invalidJson->getMessage());
 
             return;
         }
@@ -3148,15 +3148,15 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('"\\u123');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         try {
             $parser->parse(
                 $raw,
                 $maximumDepth,
             );
-        } catch (InvalidJson $exception) {
-            self::assertSame('Expected 4 hex digits at line 1, column 4.', $exception->getMessage());
+        } catch (InvalidJson $invalidJson) {
+            self::assertSame('Expected 4 hex digits at line 1, column 4.', $invalidJson->getMessage());
 
             return;
         }
@@ -3169,15 +3169,15 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('"\\u004');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         try {
             $parser->parse(
                 $raw,
                 $maximumDepth,
             );
-        } catch (InvalidJson $exception) {
-            self::assertStringContainsString('hex digits', $exception->getMessage());
+        } catch (InvalidJson $invalidJson) {
+            self::assertStringContainsString('hex digits', $invalidJson->getMessage());
 
             return;
         }
@@ -3190,7 +3190,7 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('1e99');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         $node = $parser->parse(
             $raw,
@@ -3207,15 +3207,15 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('{ ');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         try {
             $parser->parse(
                 $raw,
                 $maximumDepth,
             );
-        } catch (InvalidJson $exception) {
-            self::assertSame(2, $exception->position()->offset()->toInt());
+        } catch (InvalidJson $invalidJson) {
+            self::assertSame(2, $invalidJson->position()->offset()->toInt());
 
             return;
         }
@@ -3228,15 +3228,15 @@ final class ParserTest extends Framework\TestCase
         $raw = Raw::fromString('[ ');
         $maximumDepth = MaximumDepth::default();
 
-        $parser = new Parser\Parser();
+        $parser = new Parser();
 
         try {
             $parser->parse(
                 $raw,
                 $maximumDepth,
             );
-        } catch (InvalidJson $exception) {
-            self::assertSame(2, $exception->position()->offset()->toInt());
+        } catch (InvalidJson $invalidJson) {
+            self::assertSame(2, $invalidJson->position()->offset()->toInt());
 
             return;
         }
