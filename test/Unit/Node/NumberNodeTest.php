@@ -31,6 +31,7 @@ use Symfony\Component\Finder;
  * @uses \Ergebnis\Json\Parser\InvalidNumber
  * @uses \Ergebnis\Json\Parser\MaximumDepth
  * @uses \Ergebnis\Json\Parser\Node\NumberCanNotBeRepresented
+ * @uses \Ergebnis\Json\Parser\Node\StringNode
  * @uses \Ergebnis\Json\Parser\Parser
  * @uses \Ergebnis\Json\Parser\Raw
  */
@@ -784,66 +785,6 @@ final class NumberNodeTest extends Framework\TestCase
     }
 
     /**
-     * @return \Generator<string, array{0: string, 1: string}>
-     */
-    public static function provideRawAndEqualRaw(): iterable
-    {
-        $values = [
-            'exponent' => [
-                '100',
-                '1e2',
-            ],
-            'exponent-with-capital-e-and-plus-sign' => [
-                '100',
-                '1E+2',
-            ],
-            'fraction-with-exponent' => [
-                '15',
-                '1.5e1',
-            ],
-            'fraction-with-negative-exponent' => [
-                '1',
-                '10e-1',
-            ],
-            'fraction-with-trailing-zeros' => [
-                '1',
-                '1.0',
-            ],
-            'integer' => [
-                '1',
-                '1',
-            ],
-            'leading-zeros-in-fraction' => [
-                '0.001',
-                '1e-3',
-            ],
-            'negative-integer' => [
-                '-1',
-                '-1.00',
-            ],
-            'negative-zero' => [
-                '0',
-                '-0',
-            ],
-            'zero-with-exponent' => [
-                '0',
-                '0e5',
-            ],
-            'zero-with-fraction' => [
-                '0',
-                '-0.0',
-            ],
-        ];
-
-        foreach ($values as $key => [$raw, $equalRaw]) {
-            yield $key => [
-                $raw,
-                $equalRaw,
-            ];
-        }
-    }
-
-    /**
      * @dataProvider provideRawAndSmallerRaw
      */
     public function testIsGreaterThanReturnsTrueWhenValueIsGreater(
@@ -855,6 +796,29 @@ final class NumberNodeTest extends Framework\TestCase
         $node = Node\NumberNode::fromRaw(Raw::fromString($raw));
 
         self::assertTrue($node->isGreaterThan($other));
+    }
+
+    public function testEqualsReturnsFalseWhenOtherIsNotNumberNode(): void
+    {
+        $other = Node\StringNode::fromString('1');
+
+        $node = Node\NumberNode::fromInt(1);
+
+        self::assertFalse($node->equals($other));
+    }
+
+    /**
+     * @dataProvider provideRawAndSmallerRaw
+     */
+    public function testEqualsReturnsFalseWhenValuesAreDifferent(
+        string $raw,
+        string $smallerRaw
+    ): void {
+        $other = Node\NumberNode::fromRaw(Raw::fromString($smallerRaw));
+
+        $node = Node\NumberNode::fromRaw(Raw::fromString($raw));
+
+        self::assertFalse($node->equals($other));
     }
 
     /**
@@ -925,6 +889,80 @@ final class NumberNodeTest extends Framework\TestCase
             yield $key => [
                 $raw,
                 $smallerRaw,
+            ];
+        }
+    }
+
+    /**
+     * @dataProvider provideRawAndEqualRaw
+     */
+    public function testEqualsReturnsTrueWhenValuesAreEqual(
+        string $raw,
+        string $equalRaw
+    ): void {
+        $other = Node\NumberNode::fromRaw(Raw::fromString($raw));
+
+        $node = Node\NumberNode::fromRaw(Raw::fromString($equalRaw));
+
+        self::assertTrue($node->equals($other));
+    }
+
+    /**
+     * @return \Generator<string, array{0: string, 1: string}>
+     */
+    public static function provideRawAndEqualRaw(): iterable
+    {
+        $values = [
+            'exponent' => [
+                '100',
+                '1e2',
+            ],
+            'exponent-with-capital-e-and-plus-sign' => [
+                '100',
+                '1E+2',
+            ],
+            'fraction-with-exponent' => [
+                '15',
+                '1.5e1',
+            ],
+            'fraction-with-negative-exponent' => [
+                '1',
+                '10e-1',
+            ],
+            'fraction-with-trailing-zeros' => [
+                '1',
+                '1.0',
+            ],
+            'integer' => [
+                '1',
+                '1',
+            ],
+            'leading-zeros-in-fraction' => [
+                '0.001',
+                '1e-3',
+            ],
+            'negative-integer' => [
+                '-1',
+                '-1.00',
+            ],
+            'negative-zero' => [
+                '0',
+                '-0',
+            ],
+            'zero-with-exponent' => [
+                '0',
+                '0e5',
+            ],
+            'zero-with-fraction' => [
+                '0',
+                '-0.0',
+            ],
+        ];
+
+        foreach ($values as $key => [$raw, $equalRaw]) {
+            yield $key => [
+                $raw,
+                $equalRaw,
             ];
         }
     }

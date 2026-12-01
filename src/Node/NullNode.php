@@ -26,4 +26,9 @@ final class NullNode implements Node
     {
         return new self();
     }
+
+    public function equals(Node $other): bool
+    {
+        return $other instanceof self;
+    }
 }

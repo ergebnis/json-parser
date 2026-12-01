@@ -19,6 +19,8 @@ use PHPUnit\Framework;
 
 /**
  * @covers \Ergebnis\Json\Parser\Node\NullNode
+ *
+ * @uses \Ergebnis\Json\Parser\Node\BooleanNode
  */
 final class NullNodeTest extends Framework\TestCase
 {
@@ -30,5 +32,23 @@ final class NullNodeTest extends Framework\TestCase
         $two = Node\NullNode::create();
 
         self::assertNotSame($one, $two);
+    }
+
+    public function testEqualsReturnsFalseWhenOtherIsNotNullNode(): void
+    {
+        $other = Node\BooleanNode::fromBool(false);
+
+        $node = Node\NullNode::create();
+
+        self::assertFalse($node->equals($other));
+    }
+
+    public function testEqualsReturnsTrueWhenOtherIsNullNode(): void
+    {
+        $other = Node\NullNode::create();
+
+        $node = Node\NullNode::create();
+
+        self::assertTrue($node->equals($other));
     }
 }

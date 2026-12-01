@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Ergebnis\Json\Parser\Node;
 
+use Ergebnis\Json\Parser\CyclicNodeDetected;
 use Ergebnis\Json\Parser\Index;
 
 /**
@@ -114,5 +115,16 @@ final class ArrayNode implements Node
         }
 
         $this->elements[$index->toInt()] = $element;
+    }
+
+    /**
+     * @throws CyclicNodeDetected
+     */
+    public function equals(Node $other): bool
+    {
+        return Equality::create()->equals(
+            $this,
+            $other,
+        );
     }
 }
