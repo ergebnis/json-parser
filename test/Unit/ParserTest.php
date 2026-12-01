@@ -668,6 +668,10 @@ final class ParserTest extends Framework\TestCase
                 "\"\xF4\x90\x80\x80\"",
                 2,
             ],
+            'after-escape-sequence' => [
+                "\"\\n\x80\"",
+                4,
+            ],
             'after-valid-characters' => [
                 "\"a\xC3\xA9\x80\"",
                 4,
@@ -1697,6 +1701,22 @@ final class ParserTest extends Framework\TestCase
         $parser = new Parser();
 
         $this->expectException(InvalidJson::class);
+
+        $parser->parse(
+            $raw,
+            $maximumDepth,
+        );
+    }
+
+    public function testParseThrowsInvalidJsonForMalformedUtf8OutsideOfStringAfterString(): void
+    {
+        $raw = Raw::fromString("[\"\xC3\xA9\", \xFF]");
+        $maximumDepth = MaximumDepth::default();
+
+        $parser = new Parser();
+
+        $this->expectException(InvalidJson::class);
+        $this->expectExceptionMessage('Unexpected character "\\xFF" at line 1, column 7.');
 
         $parser->parse(
             $raw,
