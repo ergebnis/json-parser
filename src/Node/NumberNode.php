@@ -204,6 +204,67 @@ final class NumberNode implements Node
     }
 
     /**
+     * @return -1|0|1
+     */
+    public function compare(self $other): int
+    {
+        [$sign, $digits, $exponent] = self::decompose($this->raw);
+        [$otherSign, $otherDigits, $otherExponent] = self::decompose($other->raw);
+
+        $signum = self::signum(
+            $sign,
+            $digits,
+        );
+
+        $otherSignum = self::signum(
+            $otherSign,
+            $otherDigits,
+        );
+
+        if ($signum !== $otherSignum) {
+            return $signum <=> $otherSignum;
+        }
+
+        if (0 === $signum) {
+            return 0;
+        }
+
+        if ($exponent !== $otherExponent) {
+            return $signum * ($exponent <=> $otherExponent);
+        }
+
+        $length = \max(
+            \strlen($digits),
+            \strlen($otherDigits),
+        );
+
+        $comparison = \strcmp(
+            \str_pad(
+                $digits,
+                $length,
+                '0',
+            ),
+            \str_pad(
+                $otherDigits,
+                $length,
+                '0',
+            ),
+        );
+
+        return $signum * ($comparison <=> 0);
+    }
+
+    public function isSmallerThan(self $other): bool
+    {
+        return -1 === $this->compare($other);
+    }
+
+    public function isGreaterThan(self $other): bool
+    {
+        return 1 === $this->compare($other);
+    }
+
+    /**
      * @return array{0: string, 1: string, 2: float}
      */
     private static function decompose(string $raw): array
@@ -267,5 +328,23 @@ final class NumberNode implements Node
             $significantDigits,
             (float) $parts[1] + $integerDigitCount - $leadingZeroCount,
         ];
+    }
+
+    /**
+     * @return -1|0|1
+     */
+    private static function signum(
+        string $sign,
+        string $digits
+    ): int {
+        if ('0' === $digits) {
+            return 0;
+        }
+
+        if ('-' === $sign) {
+            return -1;
+        }
+
+        return 1;
     }
 }
