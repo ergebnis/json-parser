@@ -568,13 +568,11 @@ final class Parser
         ) {
             ++$this->offset;
 
-            while (
-                $this->offset < $this->length
-                && '0' <= $this->json[$this->offset]
-                && '9' >= $this->json[$this->offset]
-            ) {
-                ++$this->offset;
-            }
+            $this->offset += \strspn(
+                $this->json,
+                '0123456789',
+                $this->offset,
+            );
         } else {
             throw InvalidJson::invalidNumberAt($this->positionAt($this->offset));
         }
@@ -593,13 +591,11 @@ final class Parser
                 throw InvalidJson::missingDigitAfterDecimalPointAt($this->positionAt($this->offset));
             }
 
-            while (
-                $this->offset < $this->length
-                && '0' <= $this->json[$this->offset]
-                && '9' >= $this->json[$this->offset]
-            ) {
-                ++$this->offset;
-            }
+            $this->offset += \strspn(
+                $this->json,
+                '0123456789',
+                $this->offset,
+            );
         }
 
         if (
@@ -629,13 +625,11 @@ final class Parser
                 throw InvalidJson::missingDigitInExponentAt($this->positionAt($this->offset));
             }
 
-            while (
-                $this->offset < $this->length
-                && '0' <= $this->json[$this->offset]
-                && '9' >= $this->json[$this->offset]
-            ) {
-                ++$this->offset;
-            }
+            $this->offset += \strspn(
+                $this->json,
+                '0123456789',
+                $this->offset,
+            );
         }
 
         $raw = \substr(
