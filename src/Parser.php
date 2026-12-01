@@ -649,20 +649,11 @@ final class Parser
 
     private function skipWhitespace(): void
     {
-        while ($this->offset < $this->length) {
-            $char = $this->json[$this->offset];
-
-            if (
-                ' ' !== $char
-                && "\t" !== $char
-                && "\n" !== $char
-                && "\r" !== $char
-            ) {
-                return;
-            }
-
-            ++$this->offset;
-        }
+        $this->offset += \strspn(
+            $this->json,
+            " \t\n\r",
+            $this->offset,
+        );
     }
 
     /**
