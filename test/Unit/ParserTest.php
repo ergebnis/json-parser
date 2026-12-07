@@ -338,9 +338,8 @@ final class ParserTest extends Framework\TestCase
      * @dataProvider provideJsonTestSuiteFileThatMustBeRejected
      * @dataProvider provideJsonTestSuiteFileWhereImplementationRejects
      */
-    public function testParseThrowsInvalidJsonForJsonTestSuiteFile(string $json): void
+    public function testParseThrowsInvalidJsonForJsonTestSuiteFile(Raw $raw): void
     {
-        $raw = Raw::fromString($json);
         $maximumDepth = MaximumDepth::default();
 
         $parser = new Parser();
@@ -354,7 +353,7 @@ final class ParserTest extends Framework\TestCase
     }
 
     /**
-     * @return \Generator<string, array{0: string}>
+     * @return \Generator<string, array{0: Raw}>
      */
     public static function provideJsonTestSuiteFileThatMustBeRejected(): iterable
     {
@@ -366,13 +365,13 @@ final class ParserTest extends Framework\TestCase
 
         foreach ($finder as $file) {
             yield $file->getRelativePathname() => [
-                $file->getContents(),
+                Raw::fromString($file->getContents()),
             ];
         }
     }
 
     /**
-     * @return \Generator<string, array{0: string}>
+     * @return \Generator<string, array{0: Raw}>
      */
     public static function provideJsonTestSuiteFileWhereImplementationRejects(): iterable
     {
@@ -385,7 +384,7 @@ final class ParserTest extends Framework\TestCase
 
         foreach ($finder as $file) {
             yield $file->getRelativePathname() => [
-                $file->getContents(),
+                Raw::fromString($file->getContents()),
             ];
         }
     }
@@ -396,9 +395,8 @@ final class ParserTest extends Framework\TestCase
      * @dataProvider provideJsonTestSuiteFileThatMustBeAccepted
      * @dataProvider provideJsonTestSuiteFileWhereImplementationAccepts
      */
-    public function testParseParsesJsonTestSuiteFile(string $json): void
+    public function testParseParsesJsonTestSuiteFile(Raw $raw): void
     {
-        $raw = Raw::fromString($json);
         $maximumDepth = MaximumDepth::default();
         $format = Format::compact();
 
@@ -424,7 +422,7 @@ final class ParserTest extends Framework\TestCase
     }
 
     /**
-     * @return \Generator<string, array{0: string}>
+     * @return \Generator<string, array{0: Raw}>
      */
     public static function provideJsonTestSuiteFileThatMustBeAccepted(): iterable
     {
@@ -436,13 +434,13 @@ final class ParserTest extends Framework\TestCase
 
         foreach ($finder as $file) {
             yield $file->getRelativePathname() => [
-                $file->getContents(),
+                Raw::fromString($file->getContents()),
             ];
         }
     }
 
     /**
-     * @return \Generator<string, array{0: string}>
+     * @return \Generator<string, array{0: Raw}>
      */
     public static function provideJsonTestSuiteFileWhereImplementationAccepts(): iterable
     {
@@ -454,7 +452,7 @@ final class ParserTest extends Framework\TestCase
 
         foreach ($finder as $file) {
             yield $file->getRelativePathname() => [
-                $file->getContents(),
+                Raw::fromString($file->getContents()),
             ];
         }
     }
@@ -465,10 +463,9 @@ final class ParserTest extends Framework\TestCase
      * @dataProvider provideJsonTestSuiteTransformFileAndPrinted
      */
     public function testParseAndPrintPreservesJsonTestSuiteTransformFile(
-        string $json,
+        Raw $raw,
         string $printed
     ): void {
-        $raw = Raw::fromString($json);
         $maximumDepth = MaximumDepth::default();
         $format = Format::compact();
 
@@ -489,7 +486,7 @@ final class ParserTest extends Framework\TestCase
     }
 
     /**
-     * @return \Generator<string, array{0: string, 1: string}>
+     * @return \Generator<string, array{0: Raw, 1: string}>
      */
     public static function provideJsonTestSuiteTransformFileAndPrinted(): iterable
     {
@@ -530,7 +527,7 @@ final class ParserTest extends Framework\TestCase
             }
 
             yield $path => [
-                $json,
+                Raw::fromString($json),
                 $printed,
             ];
         }
@@ -638,10 +635,9 @@ final class ParserTest extends Framework\TestCase
      * @dataProvider provideMalformedUtf8AndColumn
      */
     public function testParseThrowsInvalidJsonForMalformedUtf8(
-        string $json,
+        Raw $raw,
         int $column
     ): void {
-        $raw = Raw::fromString($json);
         $maximumDepth = MaximumDepth::default();
 
         $parser = new Parser();
@@ -659,88 +655,88 @@ final class ParserTest extends Framework\TestCase
     }
 
     /**
-     * @return \Generator<string, array{0: string, 1: int}>
+     * @return \Generator<string, array{0: Raw, 1: int}>
      */
     public static function provideMalformedUtf8AndColumn(): iterable
     {
         $values = [
             'above-maximum-code-point' => [
-                "\"\xF4\x90\x80\x80\"",
+                Raw::fromString("\"\xF4\x90\x80\x80\""),
                 2,
             ],
             'after-escape-sequence' => [
-                "\"\\n\x80\"",
+                Raw::fromString("\"\\n\x80\""),
                 4,
             ],
             'after-valid-characters' => [
-                "\"a\xC3\xA9\x80\"",
+                Raw::fromString("\"a\xC3\xA9\x80\""),
                 4,
             ],
             'continuation-byte-without-lead-byte' => [
-                "\"\x80\"",
+                Raw::fromString("\"\x80\""),
                 2,
             ],
             'in-property-name' => [
-                "{\"\x80\":1}",
+                Raw::fromString("{\"\x80\":1}"),
                 3,
             ],
             'invalid-continuation-byte' => [
-                "\"\xC3\x28\"",
+                Raw::fromString("\"\xC3\x28\""),
                 2,
             ],
             'lead-byte-c0' => [
-                "\"\xC0\xAF\"",
+                Raw::fromString("\"\xC0\xAF\""),
                 2,
             ],
             'lead-byte-c1' => [
-                "\"\xC1\xBF\"",
+                Raw::fromString("\"\xC1\xBF\""),
                 2,
             ],
             'lead-byte-f5' => [
-                "\"\xF5\x80\x80\x80\"",
+                Raw::fromString("\"\xF5\x80\x80\x80\""),
                 2,
             ],
             'lead-byte-ff' => [
-                "\"\xFF\"",
+                Raw::fromString("\"\xFF\""),
                 2,
             ],
             'overlong-four-byte-sequence' => [
-                "\"\xF0\x80\x80\x80\"",
+                Raw::fromString("\"\xF0\x80\x80\x80\""),
                 2,
             ],
             'overlong-three-byte-sequence' => [
-                "\"\xE0\x80\x80\"",
+                Raw::fromString("\"\xE0\x80\x80\""),
                 2,
             ],
             'truncated-at-end-of-input' => [
-                "\"\xC3",
+                Raw::fromString("\"\xC3"),
                 2,
             ],
             'truncated-four-byte-sequence' => [
-                "\"\xF0\x9F\x98\"",
+                Raw::fromString("\"\xF0\x9F\x98\""),
                 2,
             ],
             'truncated-three-byte-sequence' => [
-                "\"\xE2\x82\"",
+                Raw::fromString("\"\xE2\x82\""),
                 2,
             ],
             'truncated-two-byte-sequence' => [
-                "\"\xC3\"",
+                Raw::fromString("\"\xC3\""),
                 2,
             ],
             'utf8-encoded-high-surrogate' => [
-                "\"\xED\xA0\x80\"",
+                Raw::fromString("\"\xED\xA0\x80\""),
                 2,
             ],
             'utf8-encoded-low-surrogate' => [
-                "\"\xED\xBF\xBF\"",
+                Raw::fromString("\"\xED\xBF\xBF\""),
                 2,
             ],
         ];
 
-        foreach ($values as $key => [$json, $column]) {
+        foreach ($values as $key => [$raw, $column]) {
             yield $key => [
-                $json,
+                $raw,
                 $column,
             ];
         }
@@ -749,9 +745,8 @@ final class ParserTest extends Framework\TestCase
     /**
      * @dataProvider provideString
      */
-    public function testParseParsesString(string $json): void
+    public function testParseParsesString(Raw $raw): void
     {
-        $raw = Raw::fromString($json);
         $maximumDepth = MaximumDepth::default();
 
         $parser = new Parser();
@@ -767,53 +762,53 @@ final class ParserTest extends Framework\TestCase
     }
 
     /**
-     * @return \Generator<string, array{0: string}>
+     * @return \Generator<string, array{0: Raw}>
      */
     public static function provideString(): iterable
     {
         $values = [
-            'empty' => '""',
-            'escaped-backslash' => '"a\\\\b"',
-            'escaped-backspace' => '"a\\bb"',
-            'escaped-carriage-return' => '"a\\rb"',
-            'escaped-form-feed' => '"a\\fb"',
-            'escaped-newline' => '"a\\nb"',
-            'escaped-quote' => '"hello \\"world\\""',
-            'escaped-slash' => '"a\\/b"',
-            'escaped-tab' => '"a\\tb"',
-            'literal-consecutive-multibyte-characters' => "\"\xE6\x97\xA5\xE6\x9C\xAC\"",
-            'literal-delete-character' => "\"\x7F\"",
-            'literal-four-byte-maximum' => "\"\xF4\x8F\xBF\xBF\"",
-            'literal-four-byte-minimum' => "\"\xF0\x90\x80\x80\"",
-            'literal-four-byte-with-lead-byte-f1' => "\"\xF1\x80\x80\x80\"",
-            'literal-multibyte-character-followed-by-ascii' => "\"caf\xC3\xA9s\"",
-            'literal-three-byte-above-surrogates' => "\"\xEE\x80\x80\"",
-            'literal-three-byte-below-surrogates' => "\"\xED\x9F\xBF\"",
-            'literal-three-byte-maximum' => "\"\xEF\xBF\xBF\"",
-            'literal-three-byte-minimum' => "\"\xE0\xA0\x80\"",
-            'literal-three-byte-with-lead-byte-e1' => "\"\xE1\x80\x80\"",
-            'literal-two-byte-maximum' => "\"\xDF\xBF\"",
-            'literal-two-byte-minimum' => "\"\xC2\x80\"",
-            'plain' => '"hello"',
-            'slash' => '"a/b"',
-            'surrogate-pair-maximum' => '"\\uDBFF\\uDFFF"',
-            'surrogate-pair-minimum' => '"\\uD800\\uDC00"',
-            'surrogate-pair-with-highest-high-surrogate' => '"\\uDBFF\\uDC00"',
-            'surrogate-pair-with-highest-low-surrogate' => '"\\uD800\\uDFFF"',
-            'unicode-escape' => '"\\u0041"',
-            'unicode-escape-above-surrogates' => '"\\uE000"',
-            'unicode-escape-below-surrogates' => '"\\uD7FF"',
-            'unicode-escape-followed-by-hex-digit' => '"\\u00411"',
-            'unicode-escape-lowercase-hex' => '"\\u00ff"',
-            'unicode-escape-maximum' => '"\\uFFFF"',
-            'unicode-escape-mixed-case-hex' => '"\\u00Ff"',
-            'unicode-escape-null-character' => '"\\u0000"',
-            'unicode-escape-uppercase-hex' => '"\\u00FF"',
+            'empty' => Raw::fromString('""'),
+            'escaped-backslash' => Raw::fromString('"a\\\\b"'),
+            'escaped-backspace' => Raw::fromString('"a\\bb"'),
+            'escaped-carriage-return' => Raw::fromString('"a\\rb"'),
+            'escaped-form-feed' => Raw::fromString('"a\\fb"'),
+            'escaped-newline' => Raw::fromString('"a\\nb"'),
+            'escaped-quote' => Raw::fromString('"hello \\"world\\""'),
+            'escaped-slash' => Raw::fromString('"a\\/b"'),
+            'escaped-tab' => Raw::fromString('"a\\tb"'),
+            'literal-consecutive-multibyte-characters' => Raw::fromString("\"\xE6\x97\xA5\xE6\x9C\xAC\""),
+            'literal-delete-character' => Raw::fromString("\"\x7F\""),
+            'literal-four-byte-maximum' => Raw::fromString("\"\xF4\x8F\xBF\xBF\""),
+            'literal-four-byte-minimum' => Raw::fromString("\"\xF0\x90\x80\x80\""),
+            'literal-four-byte-with-lead-byte-f1' => Raw::fromString("\"\xF1\x80\x80\x80\""),
+            'literal-multibyte-character-followed-by-ascii' => Raw::fromString("\"caf\xC3\xA9s\""),
+            'literal-three-byte-above-surrogates' => Raw::fromString("\"\xEE\x80\x80\""),
+            'literal-three-byte-below-surrogates' => Raw::fromString("\"\xED\x9F\xBF\""),
+            'literal-three-byte-maximum' => Raw::fromString("\"\xEF\xBF\xBF\""),
+            'literal-three-byte-minimum' => Raw::fromString("\"\xE0\xA0\x80\""),
+            'literal-three-byte-with-lead-byte-e1' => Raw::fromString("\"\xE1\x80\x80\""),
+            'literal-two-byte-maximum' => Raw::fromString("\"\xDF\xBF\""),
+            'literal-two-byte-minimum' => Raw::fromString("\"\xC2\x80\""),
+            'plain' => Raw::fromString('"hello"'),
+            'slash' => Raw::fromString('"a/b"'),
+            'surrogate-pair-maximum' => Raw::fromString('"\\uDBFF\\uDFFF"'),
+            'surrogate-pair-minimum' => Raw::fromString('"\\uD800\\uDC00"'),
+            'surrogate-pair-with-highest-high-surrogate' => Raw::fromString('"\\uDBFF\\uDC00"'),
+            'surrogate-pair-with-highest-low-surrogate' => Raw::fromString('"\\uD800\\uDFFF"'),
+            'unicode-escape' => Raw::fromString('"\\u0041"'),
+            'unicode-escape-above-surrogates' => Raw::fromString('"\\uE000"'),
+            'unicode-escape-below-surrogates' => Raw::fromString('"\\uD7FF"'),
+            'unicode-escape-followed-by-hex-digit' => Raw::fromString('"\\u00411"'),
+            'unicode-escape-lowercase-hex' => Raw::fromString('"\\u00ff"'),
+            'unicode-escape-maximum' => Raw::fromString('"\\uFFFF"'),
+            'unicode-escape-mixed-case-hex' => Raw::fromString('"\\u00Ff"'),
+            'unicode-escape-null-character' => Raw::fromString('"\\u0000"'),
+            'unicode-escape-uppercase-hex' => Raw::fromString('"\\u00FF"'),
         ];
 
-        foreach ($values as $key => $value) {
+        foreach ($values as $key => $raw) {
             yield $key => [
-                $value,
+                $raw,
             ];
         }
     }
@@ -1188,9 +1183,8 @@ final class ParserTest extends Framework\TestCase
     /**
      * @dataProvider provideInvalidNumber
      */
-    public function testParseThrowsInvalidJsonForInvalidNumber(string $json): void
+    public function testParseThrowsInvalidJsonForInvalidNumber(Raw $raw): void
     {
-        $raw = Raw::fromString($json);
         $maximumDepth = MaximumDepth::default();
 
         $parser = new Parser();
@@ -1204,23 +1198,23 @@ final class ParserTest extends Framework\TestCase
     }
 
     /**
-     * @return \Generator<string, array{0: string}>
+     * @return \Generator<string, array{0: Raw}>
      */
     public static function provideInvalidNumber(): iterable
     {
         $values = [
-            'double-minus' => '--1',
-            'fraction-without-integer-part' => '.5',
-            'hexadecimal' => '0x1A',
-            'infinity' => 'INF',
-            'leading-plus' => '+1',
-            'nan' => 'NAN',
-            'two-fractions' => '1.5.5',
+            'double-minus' => Raw::fromString('--1'),
+            'fraction-without-integer-part' => Raw::fromString('.5'),
+            'hexadecimal' => Raw::fromString('0x1A'),
+            'infinity' => Raw::fromString('INF'),
+            'leading-plus' => Raw::fromString('+1'),
+            'nan' => Raw::fromString('NAN'),
+            'two-fractions' => Raw::fromString('1.5.5'),
         ];
 
-        foreach ($values as $key => $value) {
+        foreach ($values as $key => $raw) {
             yield $key => [
-                $value,
+                $raw,
             ];
         }
     }
@@ -1535,10 +1529,9 @@ final class ParserTest extends Framework\TestCase
      * @dataProvider provideRoundTripJson
      */
     public function testParseAndPrintRoundTrip(
-        string $json,
+        Raw $raw,
         string $expected
     ): void {
-        $raw = Raw::fromString($json);
         $maximumDepth = MaximumDepth::default();
         $format = Format::compact();
 
@@ -1559,120 +1552,120 @@ final class ParserTest extends Framework\TestCase
     }
 
     /**
-     * @return \Generator<string, array{0: string, 1: string}>
+     * @return \Generator<string, array{0: Raw, 1: string}>
      */
     public static function provideRoundTripJson(): iterable
     {
         $values = [
             'array-with-strings' => [
-                '["a/b","\\u00e9","\\/"]',
+                Raw::fromString('["a/b","\\u00e9","\\/"]'),
                 '["a/b","\\u00e9","\\/"]',
             ],
             'compact-array' => [
-                '[1,2,3]',
+                Raw::fromString('[1,2,3]'),
                 '[1,2,3]',
             ],
             'compact-object' => [
-                '{"a":1,"b":2}',
+                Raw::fromString('{"a":1,"b":2}'),
                 '{"a":1,"b":2}',
             ],
             'empty-array' => [
-                '[]',
+                Raw::fromString('[]'),
                 '[]',
             ],
             'empty-object' => [
-                '{}',
+                Raw::fromString('{}'),
                 '{}',
             ],
             'false' => [
-                'false',
+                Raw::fromString('false'),
                 'false',
             ],
             'float-decimal' => [
-                '1.5',
+                Raw::fromString('1.5'),
                 '1.5',
             ],
             'float-exponent' => [
-                '1e10',
+                Raw::fromString('1e10'),
                 '1e10',
             ],
             'float-negative-exponent' => [
-                '1E-5',
+                Raw::fromString('1E-5'),
                 '1E-5',
             ],
             'float-one-point-zero' => [
-                '1.0',
+                Raw::fromString('1.0'),
                 '1.0',
             ],
             'integer' => [
-                '42',
+                Raw::fromString('42'),
                 '42',
             ],
             'negative-integer' => [
-                '-42',
+                Raw::fromString('-42'),
                 '-42',
             ],
             'nested' => [
-                '{"items":[{"id":1}],"ok":true}',
+                Raw::fromString('{"items":[{"id":1}],"ok":true}'),
                 '{"items":[{"id":1}],"ok":true}',
             ],
             'null' => [
-                'null',
+                Raw::fromString('null'),
                 'null',
             ],
             'object-with-duplicate-property-names' => [
-                '{"a":1,"a":2}',
+                Raw::fromString('{"a":1,"a":2}'),
                 '{"a":1,"a":2}',
             ],
             'object-with-escaped-slash-in-property-name' => [
-                '{"a\\/b":1}',
+                Raw::fromString('{"a\\/b":1}'),
                 '{"a\\/b":1}',
             ],
             'object-with-non-ascii-property-name' => [
-                "{\"\xE6\x97\xA5\":1}",
+                Raw::fromString("{\"\xE6\x97\xA5\":1}"),
                 "{\"\xE6\x97\xA5\":1}",
             ],
             'object-with-slash-in-property-name' => [
-                '{"a/b":1}',
+                Raw::fromString('{"a/b":1}'),
                 '{"a/b":1}',
             ],
             'object-with-unicode-escape-in-property-name' => [
-                '{"\\u00e9":1}',
+                Raw::fromString('{"\\u00e9":1}'),
                 '{"\\u00e9":1}',
             ],
             'string' => [
-                '"hello"',
+                Raw::fromString('"hello"'),
                 '"hello"',
             ],
             'string-with-escaped-slash' => [
-                '"a\\/b"',
+                Raw::fromString('"a\\/b"'),
                 '"a\\/b"',
             ],
             'string-with-non-ascii' => [
-                "\"\xE6\x97\xA5\xE6\x9C\xAC\"",
+                Raw::fromString("\"\xE6\x97\xA5\xE6\x9C\xAC\""),
                 "\"\xE6\x97\xA5\xE6\x9C\xAC\"",
             ],
             'string-with-slash' => [
-                '"a/b"',
+                Raw::fromString('"a/b"'),
                 '"a/b"',
             ],
             'string-with-unicode-escape' => [
-                '"\\u00E9"',
+                Raw::fromString('"\\u00E9"'),
                 '"\\u00E9"',
             ],
             'true' => [
-                'true',
+                Raw::fromString('true'),
                 'true',
             ],
             'whitespace-stripped' => [
-                '  { "a" : 1 }  ',
+                Raw::fromString('  { "a" : 1 }  '),
                 '{"a":1}',
             ],
         ];
 
-        foreach ($values as $key => [$json, $expected]) {
+        foreach ($values as $key => [$raw, $expected]) {
             yield $key => [
-                $json,
+                $raw,
                 $expected,
             ];
         }
@@ -1837,12 +1830,11 @@ final class ParserTest extends Framework\TestCase
      * @dataProvider provideJsonOffsetLineAndColumn
      */
     public function testParseThrowsInvalidJsonWithPositionOfError(
-        string $json,
+        Raw $raw,
         int $offset,
         int $line,
         int $column
     ): void {
-        $raw = Raw::fromString($json);
         $maximumDepth = MaximumDepth::default();
 
         $parser = new Parser();
@@ -1866,76 +1858,76 @@ final class ParserTest extends Framework\TestCase
     }
 
     /**
-     * @return \Generator<string, array{0: string, 1: int, 2: int, 3: int}>
+     * @return \Generator<string, array{0: Raw, 1: int, 2: int, 3: int}>
      */
     public static function provideJsonOffsetLineAndColumn(): iterable
     {
         $values = [
             'after-carriage-return' => [
-                "[\r1 2]",
+                Raw::fromString("[\r1 2]"),
                 4,
                 2,
                 3,
             ],
             'after-carriage-return-and-line-feed' => [
-                "[\r\n1 2]",
+                Raw::fromString("[\r\n1 2]"),
                 5,
                 2,
                 3,
             ],
             'after-line-feed' => [
-                "[\n1 2]",
+                Raw::fromString("[\n1 2]"),
                 4,
                 2,
                 3,
             ],
             'after-lowest-and-highest-continuation-byte' => [
-                "[\"\x7F\xC2\x80\xEF\xBF\xBF\" x]",
+                Raw::fromString("[\"\x7F\xC2\x80\xEF\xBF\xBF\" x]"),
                 10,
                 1,
                 8,
             ],
             'after-multibyte-characters' => [
-                "[\"\xC3\xA9\xE2\x82\xAC\xF0\x9F\x98\x80\" x]",
+                Raw::fromString("[\"\xC3\xA9\xE2\x82\xAC\xF0\x9F\x98\x80\" x]"),
                 13,
                 1,
                 8,
             ],
             'after-multibyte-characters-on-previous-line' => [
-                "[\"\xC3\xA9\",\nx]",
+                Raw::fromString("[\"\xC3\xA9\",\nx]"),
                 7,
                 2,
                 1,
             ],
             'after-several-line-breaks' => [
-                "[\n\r\n\r1 2]",
+                Raw::fromString("[\n\r\n\r1 2]"),
                 7,
                 4,
                 3,
             ],
             'at-start-of-document' => [
-                'x',
+                Raw::fromString('x'),
                 0,
                 1,
                 1,
             ],
             'at-start-of-line' => [
-                "[1,\n]",
+                Raw::fromString("[1,\n]"),
                 4,
                 2,
                 1,
             ],
             'on-first-line' => [
-                '[1 2]',
+                Raw::fromString('[1 2]'),
                 3,
                 1,
                 4,
             ],
         ];
 
-        foreach ($values as $key => [$json, $offset, $line, $column]) {
+        foreach ($values as $key => [$raw, $offset, $line, $column]) {
             yield $key => [
-                $json,
+                $raw,
                 $offset,
                 $line,
                 $column,
@@ -3025,10 +3017,9 @@ final class ParserTest extends Framework\TestCase
      * @dataProvider provideJsonWithNotPrintableBytesAndMessage
      */
     public function testParseThrowsInvalidJsonWithEscapedBytesInMessageWhenBytesAreNotPrintable(
-        string $json,
+        Raw $raw,
         string $message
     ): void {
-        $raw = Raw::fromString($json);
         $maximumDepth = MaximumDepth::default();
 
         $parser = new Parser();
@@ -3043,32 +3034,32 @@ final class ParserTest extends Framework\TestCase
     }
 
     /**
-     * @return \Generator<string, array{0: string, 1: string}>
+     * @return \Generator<string, array{0: Raw, 1: string}>
      */
     public static function provideJsonWithNotPrintableBytesAndMessage(): iterable
     {
         $values = [
             'invalid-escape-sequence' => [
-                "\"\\\xC3\xA9\"",
+                Raw::fromString("\"\\\xC3\xA9\""),
                 'Invalid escape sequence "\\\xC3" at line 1, column 3.',
             ],
             'invalid-hex-digits' => [
-                "\"\\u00\xC3\xA9\"",
+                Raw::fromString("\"\\u00\xC3\xA9\""),
                 'Invalid hex digits "00\xC3\xA9" at line 1, column 4.',
             ],
             'unexpected-character-after-document' => [
-                "1\x00",
+                Raw::fromString("1\x00"),
                 'Unexpected character "\x00" at line 1, column 2.',
             ],
             'unexpected-character-at-start-of-value' => [
-                "\xC3\xA9",
+                Raw::fromString("\xC3\xA9"),
                 'Unexpected character "\xC3" at line 1, column 1.',
             ],
         ];
 
-        foreach ($values as $key => [$json, $message]) {
+        foreach ($values as $key => [$raw, $message]) {
             yield $key => [
-                $json,
+                $raw,
                 $message,
             ];
         }
