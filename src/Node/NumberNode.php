@@ -203,6 +203,15 @@ final class NumberNode implements Node
         return $value;
     }
 
+    public function equals(Node $other): bool
+    {
+        if (!$other instanceof self) {
+            return false;
+        }
+
+        return 0 === $this->compare($other);
+    }
+
     /**
      * @return -1|0|1
      */

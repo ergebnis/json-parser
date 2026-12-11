@@ -30,6 +30,7 @@ use Symfony\Component\Finder;
  * @uses \Ergebnis\Json\Parser\InvalidJson
  * @uses \Ergebnis\Json\Parser\InvalidString
  * @uses \Ergebnis\Json\Parser\MaximumDepth
+ * @uses \Ergebnis\Json\Parser\Node\NumberNode
  * @uses \Ergebnis\Json\Parser\Parser
  * @uses \Ergebnis\Json\Parser\Raw
  */
@@ -353,6 +354,33 @@ final class StringNodeTest extends Framework\TestCase
                 $value,
             ];
         }
+    }
+
+    public function testEqualsReturnsFalseWhenOtherIsNotStringNode(): void
+    {
+        $other = Node\NumberNode::fromInt(1);
+
+        $node = Node\StringNode::fromString('1');
+
+        self::assertFalse($node->equals($other));
+    }
+
+    public function testEqualsReturnsFalseWhenValuesAreDifferent(): void
+    {
+        $other = Node\StringNode::fromString('bar');
+
+        $node = Node\StringNode::fromString('foo');
+
+        self::assertFalse($node->equals($other));
+    }
+
+    public function testEqualsReturnsTrueWhenDecodedValuesAreEqual(): void
+    {
+        $other = Node\StringNode::fromString('é/');
+
+        $node = Node\StringNode::fromRaw(Raw::fromString('"é\/"'));
+
+        self::assertTrue($node->equals($other));
     }
 
     /**
