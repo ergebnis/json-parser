@@ -23,6 +23,7 @@ use PHPUnit\Framework;
  *
  * @uses \Ergebnis\Json\Parser\Index
  * @uses \Ergebnis\Json\Parser\Node\ElementDoesNotExist
+ * @uses \Ergebnis\Json\Parser\Node\Equality
  * @uses \Ergebnis\Json\Parser\Node\NullNode
  * @uses \Ergebnis\Json\Parser\Node\StringNode
  */
@@ -230,5 +231,23 @@ final class ArrayNodeTest extends Framework\TestCase
         );
 
         self::assertSame($element, $node->elementAt($index));
+    }
+
+    public function testEqualsReturnsFalseWhenOtherIsNotEqual(): void
+    {
+        $other = Node\ArrayNode::create(Node\StringNode::fromString('bar'));
+
+        $node = Node\ArrayNode::create(Node\StringNode::fromString('foo'));
+
+        self::assertFalse($node->equals($other));
+    }
+
+    public function testEqualsReturnsTrueWhenOtherIsEqual(): void
+    {
+        $other = Node\ArrayNode::create(Node\StringNode::fromString('foo'));
+
+        $node = Node\ArrayNode::create(Node\StringNode::fromString('foo'));
+
+        self::assertTrue($node->equals($other));
     }
 }

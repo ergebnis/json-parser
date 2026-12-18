@@ -22,6 +22,7 @@ use PHPUnit\Framework;
  * @covers \Ergebnis\Json\Parser\Node\ObjectNode
  *
  * @uses \Ergebnis\Json\Parser\Index
+ * @uses \Ergebnis\Json\Parser\Node\Equality
  * @uses \Ergebnis\Json\Parser\Node\NullNode
  * @uses \Ergebnis\Json\Parser\Node\ObjectProperty
  * @uses \Ergebnis\Json\Parser\Node\PropertyDoesNotExist
@@ -308,5 +309,35 @@ final class ObjectNodeTest extends Framework\TestCase
         );
 
         self::assertSame($property, $node->propertyAt($index));
+    }
+
+    public function testEqualsReturnsFalseWhenOtherIsNotEqual(): void
+    {
+        $other = Node\ObjectNode::create(Node\ObjectProperty::create(
+            Node\StringNode::fromString('foo'),
+            Node\StringNode::fromString('baz'),
+        ));
+
+        $node = Node\ObjectNode::create(Node\ObjectProperty::create(
+            Node\StringNode::fromString('foo'),
+            Node\StringNode::fromString('bar'),
+        ));
+
+        self::assertFalse($node->equals($other));
+    }
+
+    public function testEqualsReturnsTrueWhenOtherIsEqual(): void
+    {
+        $other = Node\ObjectNode::create(Node\ObjectProperty::create(
+            Node\StringNode::fromString('foo'),
+            Node\StringNode::fromString('bar'),
+        ));
+
+        $node = Node\ObjectNode::create(Node\ObjectProperty::create(
+            Node\StringNode::fromString('foo'),
+            Node\StringNode::fromString('bar'),
+        ));
+
+        self::assertTrue($node->equals($other));
     }
 }

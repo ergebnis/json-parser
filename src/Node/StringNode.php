@@ -153,4 +153,13 @@ final class StringNode implements Node
 
         return $value;
     }
+
+    public function equals(Node $other): bool
+    {
+        if (!$other instanceof self) {
+            return false;
+        }
+
+        return $this->toString() === $other->toString();
+    }
 }

@@ -17,4 +17,8 @@ use Ergebnis\Json\Parser\Node;
 
 final class CustomNode implements Node\Node
 {
+    public function equals(Node\Node $other): bool
+    {
+        return $other === $this;
+    }
 }

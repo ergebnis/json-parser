@@ -34,4 +34,13 @@ final class BooleanNode implements Node
     {
         return $this->value;
     }
+
+    public function equals(Node $other): bool
+    {
+        if (!$other instanceof self) {
+            return false;
+        }
+
+        return $this->value === $other->value;
+    }
 }

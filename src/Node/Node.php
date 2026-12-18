@@ -13,9 +13,15 @@ declare(strict_types=1);
 
 namespace Ergebnis\Json\Parser\Node;
 
+use Ergebnis\Json\Parser\CyclicNodeDetected;
+
 /**
  * @see https://datatracker.ietf.org/doc/html/rfc8259#section-3
  */
 interface Node
 {
+    /**
+     * @throws CyclicNodeDetected
+     */
+    public function equals(self $other): bool;
 }
