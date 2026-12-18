@@ -672,6 +672,264 @@ final class NumberNodeTest extends Framework\TestCase
     }
 
     /**
+     * @dataProvider provideRawAndSmallerRaw
+     */
+    public function testCompareReturnsMinusOneWhenValueIsSmaller(
+        string $raw,
+        string $smallerRaw
+    ): void {
+        $other = Node\NumberNode::fromRaw(Raw::fromString($raw));
+
+        $node = Node\NumberNode::fromRaw(Raw::fromString($smallerRaw));
+
+        self::assertSame(-1, $node->compare($other));
+    }
+
+    /**
+     * @dataProvider provideRawAndEqualRaw
+     */
+    public function testCompareReturnsZeroWhenValuesAreEqual(
+        string $raw,
+        string $equalRaw
+    ): void {
+        $other = Node\NumberNode::fromRaw(Raw::fromString($raw));
+
+        $node = Node\NumberNode::fromRaw(Raw::fromString($equalRaw));
+
+        self::assertSame(0, $node->compare($other));
+    }
+
+    /**
+     * @dataProvider provideRawAndSmallerRaw
+     */
+    public function testCompareReturnsOneWhenValueIsGreater(
+        string $raw,
+        string $smallerRaw
+    ): void {
+        $other = Node\NumberNode::fromRaw(Raw::fromString($smallerRaw));
+
+        $node = Node\NumberNode::fromRaw(Raw::fromString($raw));
+
+        self::assertSame(1, $node->compare($other));
+    }
+
+    /**
+     * @dataProvider provideRawAndSmallerRaw
+     */
+    public function testIsSmallerThanReturnsFalseWhenValueIsGreater(
+        string $raw,
+        string $smallerRaw
+    ): void {
+        $other = Node\NumberNode::fromRaw(Raw::fromString($smallerRaw));
+
+        $node = Node\NumberNode::fromRaw(Raw::fromString($raw));
+
+        self::assertFalse($node->isSmallerThan($other));
+    }
+
+    /**
+     * @dataProvider provideRawAndEqualRaw
+     */
+    public function testIsSmallerThanReturnsFalseWhenValuesAreEqual(
+        string $raw,
+        string $equalRaw
+    ): void {
+        $other = Node\NumberNode::fromRaw(Raw::fromString($raw));
+
+        $node = Node\NumberNode::fromRaw(Raw::fromString($equalRaw));
+
+        self::assertFalse($node->isSmallerThan($other));
+    }
+
+    /**
+     * @dataProvider provideRawAndSmallerRaw
+     */
+    public function testIsSmallerThanReturnsTrueWhenValueIsSmaller(
+        string $raw,
+        string $smallerRaw
+    ): void {
+        $other = Node\NumberNode::fromRaw(Raw::fromString($raw));
+
+        $node = Node\NumberNode::fromRaw(Raw::fromString($smallerRaw));
+
+        self::assertTrue($node->isSmallerThan($other));
+    }
+
+    /**
+     * @dataProvider provideRawAndSmallerRaw
+     */
+    public function testIsGreaterThanReturnsFalseWhenValueIsSmaller(
+        string $raw,
+        string $smallerRaw
+    ): void {
+        $other = Node\NumberNode::fromRaw(Raw::fromString($raw));
+
+        $node = Node\NumberNode::fromRaw(Raw::fromString($smallerRaw));
+
+        self::assertFalse($node->isGreaterThan($other));
+    }
+
+    /**
+     * @dataProvider provideRawAndEqualRaw
+     */
+    public function testIsGreaterThanReturnsFalseWhenValuesAreEqual(
+        string $raw,
+        string $equalRaw
+    ): void {
+        $other = Node\NumberNode::fromRaw(Raw::fromString($raw));
+
+        $node = Node\NumberNode::fromRaw(Raw::fromString($equalRaw));
+
+        self::assertFalse($node->isGreaterThan($other));
+    }
+
+    /**
+     * @return \Generator<string, array{0: string, 1: string}>
+     */
+    public static function provideRawAndEqualRaw(): iterable
+    {
+        $values = [
+            'exponent' => [
+                '100',
+                '1e2',
+            ],
+            'exponent-with-capital-e-and-plus-sign' => [
+                '100',
+                '1E+2',
+            ],
+            'fraction-with-exponent' => [
+                '15',
+                '1.5e1',
+            ],
+            'fraction-with-negative-exponent' => [
+                '1',
+                '10e-1',
+            ],
+            'fraction-with-trailing-zeros' => [
+                '1',
+                '1.0',
+            ],
+            'integer' => [
+                '1',
+                '1',
+            ],
+            'leading-zeros-in-fraction' => [
+                '0.001',
+                '1e-3',
+            ],
+            'negative-integer' => [
+                '-1',
+                '-1.00',
+            ],
+            'negative-zero' => [
+                '0',
+                '-0',
+            ],
+            'zero-with-exponent' => [
+                '0',
+                '0e5',
+            ],
+            'zero-with-fraction' => [
+                '0',
+                '-0.0',
+            ],
+        ];
+
+        foreach ($values as $key => [$raw, $equalRaw]) {
+            yield $key => [
+                $raw,
+                $equalRaw,
+            ];
+        }
+    }
+
+    /**
+     * @dataProvider provideRawAndSmallerRaw
+     */
+    public function testIsGreaterThanReturnsTrueWhenValueIsGreater(
+        string $raw,
+        string $smallerRaw
+    ): void {
+        $other = Node\NumberNode::fromRaw(Raw::fromString($smallerRaw));
+
+        $node = Node\NumberNode::fromRaw(Raw::fromString($raw));
+
+        self::assertTrue($node->isGreaterThan($other));
+    }
+
+    /**
+     * @return \Generator<string, array{0: string, 1: string}>
+     */
+    public static function provideRawAndSmallerRaw(): iterable
+    {
+        $values = [
+            'beyond-float-precision' => [
+                '9007199254740993',
+                '9007199254740992',
+            ],
+            'beyond-float-range' => [
+                '1e400',
+                '-1e400',
+            ],
+            'fewer-digits' => [
+                '100',
+                '99',
+            ],
+            'fraction-beyond-float-precision' => [
+                '0.10000000000000001',
+                '0.1',
+            ],
+            'fraction-with-more-digits' => [
+                '1.50001',
+                '1.5',
+            ],
+            'negative-and-negative' => [
+                '-1',
+                '-2',
+            ],
+            'negative-fractions' => [
+                '-0.25',
+                '-0.5',
+            ],
+            'negative-with-more-digits' => [
+                '-99',
+                '-100',
+            ],
+            'positive-and-negative' => [
+                '1',
+                '-1',
+            ],
+            'positive-and-zero' => [
+                '1',
+                '0',
+            ],
+            'same-digits-different-exponent' => [
+                '1e3',
+                '1e2',
+            ],
+            'tiny-and-zero' => [
+                '1e-400',
+                '0',
+            ],
+            'zero-and-negative' => [
+                '0',
+                '-1',
+            ],
+            'zero-and-negative-fraction' => [
+                '0',
+                '-0.5',
+            ],
+        ];
+
+        foreach ($values as $key => [$raw, $smallerRaw]) {
+            yield $key => [
+                $raw,
+                $smallerRaw,
+            ];
+        }
+    }
+
+    /**
      * @return array<string, string>
      */
     private static function rawNumbersFromJsonTestSuite(): array
