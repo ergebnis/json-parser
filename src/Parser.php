@@ -94,10 +94,11 @@ final class Parser
             return $this->parseString();
         }
 
-        if (
-            't' === $char
-            || 'f' === $char
-        ) {
+        if ('t' === $char) {
+            return $this->parseBoolean();
+        }
+
+        if ('f' === $char) {
             return $this->parseBoolean();
         }
 
@@ -105,13 +106,12 @@ final class Parser
             return $this->parseNull();
         }
 
-        if (
-            '-' === $char
-            || (
-                '0' <= $char
-                && '9' >= $char
-            )
-        ) {
+        if ('-' === $char) {
+            return $this->parseNumber();
+        }
+
+        if ('0' <= $char
+        && '9' >= $char) {
             return $this->parseNumber();
         }
 
@@ -159,10 +159,11 @@ final class Parser
         while (true) {
             $this->skipWhitespace();
 
-            if (
-                $this->offset >= $this->length
-                || '"' !== $this->json[$this->offset]
-            ) {
+            if ($this->offset >= $this->length) {
+                throw InvalidJson::expectedPropertyNameAt($this->positionAt($this->offset));
+            }
+
+            if ('"' !== $this->json[$this->offset]) {
                 throw InvalidJson::expectedPropertyNameAt($this->positionAt($this->offset));
             }
 
@@ -170,10 +171,11 @@ final class Parser
 
             $this->skipWhitespace();
 
-            if (
-                $this->offset >= $this->length
-                || ':' !== $this->json[$this->offset]
-            ) {
+            if ($this->offset >= $this->length) {
+                throw InvalidJson::expectedColonAt($this->positionAt($this->offset));
+            }
+
+            if (':' !== $this->json[$this->offset]) {
                 throw InvalidJson::expectedColonAt($this->positionAt($this->offset));
             }
 
@@ -396,18 +398,23 @@ final class Parser
             throw InvalidJson::unexpectedLowSurrogateAt($this->positionAt($codePointOffset));
         }
 
-        if (
-            0xD800 > $codePoint
-            || 0xDBFF < $codePoint
-        ) {
+        if (0xD800 > $codePoint) {
             return;
         }
 
-        if (
-            $this->offset + 1 >= $this->length
-            || '\\' !== $this->json[$this->offset]
-            || $this->json[$this->offset + 1] !== 'u'
-        ) {
+        if (0xDBFF < $codePoint) {
+            return;
+        }
+
+        if ($this->offset + 1 >= $this->length) {
+            throw InvalidJson::missingLowSurrogateAt($this->positionAt($this->offset));
+        }
+
+        if ('\\' !== $this->json[$this->offset]) {
+            throw InvalidJson::missingLowSurrogateAt($this->positionAt($this->offset));
+        }
+
+        if ($this->json[$this->offset + 1] !== 'u') {
             throw InvalidJson::missingLowSurrogateAt($this->positionAt($this->offset));
         }
 
@@ -416,10 +423,11 @@ final class Parser
         $lowSurrogateOffset = $this->offset;
         $lowSurrogate = $this->parseHexQuad();
 
-        if (
-            0xDC00 > $lowSurrogate
-            || 0xDFFF < $lowSurrogate
-        ) {
+        if (0xDC00 > $lowSurrogate) {
+            throw InvalidJson::invalidLowSurrogateAt($this->positionAt($lowSurrogateOffset));
+        }
+
+        if (0xDFFF < $lowSurrogate) {
             throw InvalidJson::invalidLowSurrogateAt($this->positionAt($lowSurrogateOffset));
         }
     }
@@ -583,11 +591,15 @@ final class Parser
         ) {
             ++$this->offset;
 
-            if (
-                $this->offset >= $this->length
-                || '0' > $this->json[$this->offset]
-                || '9' < $this->json[$this->offset]
-            ) {
+            if ($this->offset >= $this->length) {
+                throw InvalidJson::missingDigitAfterDecimalPointAt($this->positionAt($this->offset));
+            }
+
+            if ('0' > $this->json[$this->offset]) {
+                throw InvalidJson::missingDigitAfterDecimalPointAt($this->positionAt($this->offset));
+            }
+
+            if ('9' < $this->json[$this->offset]) {
                 throw InvalidJson::missingDigitAfterDecimalPointAt($this->positionAt($this->offset));
             }
 
@@ -617,11 +629,15 @@ final class Parser
                 ++$this->offset;
             }
 
-            if (
-                $this->offset >= $this->length
-                || '0' > $this->json[$this->offset]
-                || '9' < $this->json[$this->offset]
-            ) {
+            if ($this->offset >= $this->length) {
+                throw InvalidJson::missingDigitInExponentAt($this->positionAt($this->offset));
+            }
+
+            if ('0' > $this->json[$this->offset]) {
+                throw InvalidJson::missingDigitInExponentAt($this->positionAt($this->offset));
+            }
+
+            if ('9' < $this->json[$this->offset]) {
                 throw InvalidJson::missingDigitInExponentAt($this->positionAt($this->offset));
             }
 

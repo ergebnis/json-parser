@@ -95,12 +95,19 @@ final class StringNode implements Node
 
         $length = \strlen($withoutEscapeSequences);
 
-        if (
-            2 > $length
-            || '"' !== $withoutEscapeSequences[0]
-            || '"' !== $withoutEscapeSequences[$length - 1]
-            || $length - 2 !== \strcspn($withoutEscapeSequences, self::CHARACTERS_REQUIRING_ESCAPE, 1)
-        ) {
+        if (2 > $length) {
+            throw InvalidString::notValidJsonString($raw);
+        }
+
+        if ('"' !== $withoutEscapeSequences[0]) {
+            throw InvalidString::notValidJsonString($raw);
+        }
+
+        if ('"' !== $withoutEscapeSequences[$length - 1]) {
+            throw InvalidString::notValidJsonString($raw);
+        }
+
+        if ($length - 2 !== \strcspn($withoutEscapeSequences, self::CHARACTERS_REQUIRING_ESCAPE, 1)) {
             throw InvalidString::notValidJsonString($raw);
         }
 

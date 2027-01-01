@@ -159,10 +159,11 @@ final class NumberNode implements Node
 
         $length = \strlen($digits);
 
-        if (
-            $length > $exponent
-            || \strlen((string) \PHP_INT_MAX) < $exponent
-        ) {
+        if ($length > $exponent) {
+            throw NumberCanNotBeRepresented::asInt($this);
+        }
+
+        if (\strlen((string) \PHP_INT_MAX) < $exponent) {
             throw NumberCanNotBeRepresented::asInt($this);
         }
 
@@ -193,10 +194,11 @@ final class NumberNode implements Node
         /**
          * When casting rounded, the shortest spelling of the float has a different value.
          */
-        if (
-            !\is_finite($value)
-            || self::decompose(self::fromFloat($value)->raw) !== self::decompose($this->raw)
-        ) {
+        if (!\is_finite($value)) {
+            throw NumberCanNotBeRepresented::asFloat($this);
+        }
+
+        if (self::decompose(self::fromFloat($value)->raw) !== self::decompose($this->raw)) {
             throw NumberCanNotBeRepresented::asFloat($this);
         }
 
