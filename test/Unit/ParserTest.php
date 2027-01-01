@@ -2024,6 +2024,98 @@ final class ParserTest extends Framework\TestCase
         );
     }
 
+    /**
+     * @dataProvider provideRawWithHighSurrogateWithoutValidLowSurrogateAndExpectedMessage
+     */
+    public function testParseThrowsInvalidJsonForHighSurrogateWithoutValidLowSurrogate(
+        Raw $raw,
+        string $expectedMessage
+    ): void {
+        $maximumDepth = MaximumDepth::default();
+
+        $parser = new Parser();
+
+        $this->expectException(InvalidJson::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        $parser->parse(
+            $raw,
+            $maximumDepth,
+        );
+    }
+
+    /**
+     * @return \Generator<string, array{0: Raw, 1: string}>
+     */
+    public static function provideRawWithHighSurrogateWithoutValidLowSurrogateAndExpectedMessage(): iterable
+    {
+        $values = [
+            'backslash-and-other-letter-than-u-before-hex-digits-of-low-surrogate' => [
+                Raw::fromString('"\\uD800\\nDC00"'),
+                'Expected low surrogate after high surrogate at line 1, column 8.',
+            ],
+            'code-point-above-low-surrogates' => [
+                Raw::fromString('"\\uD800\\uE000"'),
+                'Invalid low surrogate at line 1, column 10.',
+            ],
+            'other-character-than-backslash-and-u-before-hex-digits-of-low-surrogate' => [
+                Raw::fromString('"\\uD800auDC00"'),
+                'Expected low surrogate after high surrogate at line 1, column 8.',
+            ],
+        ];
+
+        foreach ($values as $key => [$raw, $expectedMessage]) {
+            yield $key => [
+                $raw,
+                $expectedMessage,
+            ];
+        }
+    }
+
+    /**
+     * @dataProvider provideRawWithCharacterBelowDigitsInsteadOfDigitAndExpectedMessage
+     */
+    public function testParseThrowsInvalidJsonForCharacterBelowDigitsInsteadOfDigit(
+        Raw $raw,
+        string $expectedMessage
+    ): void {
+        $maximumDepth = MaximumDepth::default();
+
+        $parser = new Parser();
+
+        $this->expectException(InvalidJson::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        $parser->parse(
+            $raw,
+            $maximumDepth,
+        );
+    }
+
+    /**
+     * @return \Generator<string, array{0: Raw, 1: string}>
+     */
+    public static function provideRawWithCharacterBelowDigitsInsteadOfDigitAndExpectedMessage(): iterable
+    {
+        $values = [
+            'after-decimal-point' => [
+                Raw::fromString('1./'),
+                'Expected digit after decimal point at line 1, column 3.',
+            ],
+            'in-exponent' => [
+                Raw::fromString('1e/'),
+                'Expected digit in exponent at line 1, column 3.',
+            ],
+        ];
+
+        foreach ($values as $key => [$raw, $expectedMessage]) {
+            yield $key => [
+                $raw,
+                $expectedMessage,
+            ];
+        }
+    }
+
     public function testParseParsesMultiDigitInteger(): void
     {
         $raw = Raw::fromString('12345');
