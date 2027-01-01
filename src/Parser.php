@@ -110,8 +110,10 @@ final class Parser
             return $this->parseNumber();
         }
 
-        if ('0' <= $char
-        && '9' >= $char) {
+        if (
+            '0' <= $char
+            && '9' >= $char
+        ) {
             return $this->parseNumber();
         }
 
