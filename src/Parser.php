@@ -364,6 +364,7 @@ final class Parser
 
         $charOffset = $this->offset;
         $char = $this->json[$this->offset];
+
         ++$this->offset;
 
         if ('u' === $char) {
